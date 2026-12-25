@@ -1,0 +1,37 @@
+# Copyright (c) 2026 Le Ha. SPDX-License-Identifier: Apache-2.0
+name: Publish regulatory rules
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-regulatory-rules
+
+jobs:
+  rules:
+    if: github.ref == 'refs/heads/main'
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - name: Export rule pack
+        run: node --experimental-strip-types scripts/export-rule-pack.mjs leha-rules.json
+      - name: Publish independent rule pack
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: regulatory-rules
+          target_commitish: main
+          name: LEHA regulatory rule packs
+          body: A reviewed rule pack for the LEHA Office Pro updater. The app displays sources and dates before activation.
+          make_latest: false
+          prerelease: true
+          fail_on_unmatched_files: true
+          files: leha-rules.json
