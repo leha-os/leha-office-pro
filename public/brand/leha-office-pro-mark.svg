@@ -1,0 +1,28 @@
+<!-- Copyright (c) 2026 Le Ha. SPDX-License-Identifier: Apache-2.0 -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="LEHA Office Pro">
+  <defs>
+    <linearGradient id="leha-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0F2544" />
+      <stop offset="55%" stop-color="#1B3E7A" />
+      <stop offset="100%" stop-color="#2563EB" />
+    </linearGradient>
+    <linearGradient id="leha-accent" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2DD4BF" />
+      <stop offset="100%" stop-color="#0EA5E9" />
+    </linearGradient>
+    <linearGradient id="leha-sheet" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.06" />
+    </linearGradient>
+  </defs>
+  <rect x="16" y="16" width="480" height="480" rx="108" fill="url(#leha-bg)" />
+  <rect x="16" y="16" width="480" height="480" rx="108" fill="none" stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="4" />
+  <rect x="168" y="88" width="218" height="278" rx="28" fill="url(#leha-sheet)" stroke="#FFFFFF" stroke-opacity="0.25" stroke-width="3" />
+  <rect x="126" y="128" width="260" height="296" rx="28" fill="#0B192F" fill-opacity="0.22" />
+  <path d="M138 112 h72 v214 h164 v74 H138 V112 Z" fill="#FFFFFF" />
+  <rect x="242" y="156" width="132" height="34" rx="10" fill="url(#leha-accent)" />
+  <rect x="242" y="208" width="58" height="34" rx="10" fill="#FFFFFF" fill-opacity="0.92" />
+  <rect x="316" y="208" width="58" height="34" rx="10" fill="#FFFFFF" fill-opacity="0.58" />
+  <rect x="242" y="260" width="58" height="34" rx="10" fill="#FFFFFF" fill-opacity="0.58" />
+  <rect x="316" y="260" width="58" height="34" rx="10" fill="url(#leha-accent)" fill-opacity="0.9" />
+</svg>
