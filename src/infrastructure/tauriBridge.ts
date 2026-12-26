@@ -19,6 +19,11 @@ async function invokeTauri<T>(command: string, args?: Record<string, unknown>): 
   return invoke<T>(command, args);
 }
 
+// Windows WebView2 may deliver a raw Tauri response as a JSON byte array.
+export function nativeBytes(value: ArrayBuffer | number[]): ArrayBuffer {
+  return Array.isArray(value) ? Uint8Array.from(value).buffer : value;
+}
+
 export interface ExplorerFile {
   module: 'document' | 'spreadsheet' | 'pdf';
   file: File;
@@ -33,7 +38,7 @@ async function readExplorerFile(): Promise<ExplorerFile | undefined> {
   if (!isTauriRuntime()) return;
   const info = await invokeTauri<{ filename: string; module: ExplorerFile['module'] } | null>('explorer_file_info');
   if (!info) return;
-  const bytes = await invokeTauri<ArrayBuffer>('read_explorer_file');
+  const bytes = nativeBytes(await invokeTauri<ArrayBuffer | number[]>('read_explorer_file'));
   return { module: info.module, file: new File([bytes], info.filename) };
 }
 
@@ -49,7 +54,7 @@ export function installVietnameseOcr(): Promise<OcrStatus> {
 
 export async function recognizeScanPage(jpeg: Blob): Promise<ArrayBuffer> {
   const { invoke } = await import('@tauri-apps/api/core');
-  return invoke<ArrayBuffer>('ocr_scan_page', await jpeg.arrayBuffer());
+  return nativeBytes(await invoke<ArrayBuffer | number[]>('ocr_scan_page', await jpeg.arrayBuffer()));
 }
 
 export async function fetchPublishedRulePack(): Promise<string> {

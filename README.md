@@ -4,7 +4,7 @@ All-in-one offline-first desktop office suite for Vietnamese accounting, finance
 
 ![LEHA Office Pro](assets/brand/png/logo-light.png)
 
-> **Version**: `0.5.0` · **Binary signing status**: `unsigned` (no code-signing certificate attached)
+> **Version**: `0.5.1` · **Binary signing status**: `unsigned` (no code-signing certificate attached)
 > **License**: [Apache-2.0](LICENSE) · **Copyright**: Copyright © 2026 Le Ha.
 
 ## Overview
@@ -39,8 +39,8 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/ROADMAP.md](docs/ROADMAP
 ## Installation & Downloads
 
 Download the latest release from GitHub Releases (`https://github.com/leha-os/leha-office-pro/releases`), verify checksums against `SHA256SUMS.txt`, and run either:
-- `LEHA-Office-Pro-0.5.0-setup.exe` (Windows installer, NSIS — **unsigned**)
-- `LEHA-Office-Pro-0.5.0-portable-win-x64.zip` (extract and run `leha-office-pro.exe`)
+- `LEHA-Office-Pro-0.5.1-setup.exe` (Windows installer, NSIS — **unsigned**)
+- `LEHA-Office-Pro-0.5.1-portable-win-x64.zip` (extract and run `leha-office-pro.exe`)
 
 See [OCR setup and release instructions](docs/OCR_AND_RELEASE.md) for the optional engine, file comparisons, and standalone regulatory updates.
 
@@ -72,7 +72,7 @@ cargo test --manifest-path src-tauri/Cargo.toml
 
 - Offline-first and local-first: zero telemetry, zero mandatory login, zero background daemons.
 - Tax portal passwords are never requested or stored; no CAPTCHA bypassing or automated tax submission is performed.
-- Application update checks are manual. Tax rule checks can also run when the app starts and hourly while it remains open if enabled under **Thuế → Cập nhật quy tắc**. The app previews each pack and applies it after approval. The independent regulatory workflow publishes `leha-rules.json` when the reviewed rule source changes. The bundled pack and local JSON import are also available.
+- Application update checks are manual. Tax rule checks can also run daily while the app is open if enabled under **Thuế → Cập nhật quy tắc**. The app previews each pack and applies it after approval. The independent regulatory workflow publishes `leha-rules.json` when the reviewed rule source changes. The bundled pack and local JSON import are also available.
 
 ## License
 

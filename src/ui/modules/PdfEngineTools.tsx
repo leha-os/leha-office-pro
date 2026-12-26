@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Le Ha. SPDX-License-Identifier: Apache-2.0
 import { useEffect, useState } from 'react';
 import { downloadBlob } from '@infrastructure/fileAdapters';
-import { isTauriRuntime } from '@infrastructure/tauriBridge';
+import { isTauriRuntime, nativeBytes } from '@infrastructure/tauriBridge';
 
 export function PdfEngineTools({ active, busy, run }: {
   active?: { name: string; bytes: ArrayBuffer }; busy: boolean; run: (work: () => Promise<void>) => Promise<void>;
@@ -23,9 +23,9 @@ export function PdfEngineTools({ active, busy, run }: {
     if (!input) return;
     setReport('');
     const { invoke } = await import('@tauri-apps/api/core');
-    const output = await invoke<ArrayBuffer>('run_pdf_engine', input.bytes, {
+    const output = nativeBytes(await invoke<ArrayBuffer | number[]>('run_pdf_engine', input.bytes, {
       headers: { 'x-leha-pdf-tool': operation },
-    });
+    }));
     if (operation === 'check') {
       setReport(new TextDecoder().decode(output));
       return;

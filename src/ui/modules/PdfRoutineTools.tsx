@@ -48,11 +48,28 @@ function PdfPreview({ file, busy, run }: { file: Source; busy: boolean; run: Run
   const [page, setPage] = useState(1);
   const [shown, setShown] = useState(0);
   const [image, setImage] = useState('');
+  const [initializing, setInitializing] = useState(true);
+  const [previewError, setPreviewError] = useState('');
   useEffect(() => () => { if (image) URL.revokeObjectURL(image); }, [image]);
+  useEffect(() => {
+    let active = true;
+    void import('@infrastructure/pdfViewer')
+      .then(({ previewPdfPage }) => previewPdfPage(file.bytes, 1))
+      .then((preview) => {
+        if (active) {
+          setImage(URL.createObjectURL(preview));
+          setShown(1);
+        }
+      })
+      .catch((error: unknown) => { if (active) setPreviewError(String(error)); })
+      .finally(() => { if (active) setInitializing(false); });
+    return () => { active = false; };
+  }, [file]);
   async function render(next: number) {
     if (!Number.isInteger(next) || next < 1 || next > file.pageCount) throw new Error(`Chọn trang từ 1 đến ${file.pageCount}.`);
     const { previewPdfPage } = await import('@infrastructure/pdfViewer');
     setImage(URL.createObjectURL(await previewPdfPage(file.bytes, next)));
+    setPreviewError('');
     setPage(next);
     setShown(next);
   }
@@ -60,9 +77,11 @@ function PdfPreview({ file, busy, run }: { file: Source; busy: boolean; run: Run
     <div className="form-row">
       <button className="tool-btn bordered" type="button" disabled={busy || shown <= 1} onClick={() => void run(() => render(shown - 1))}>Trang trước</button>
       <label className="field">Trang (1–{file.pageCount})<input type="number" min={1} max={file.pageCount} value={page} onChange={(e) => setPage(Number(e.target.value))} /></label>
-      <button className="tool-btn primary" type="button" disabled={busy} onClick={() => void run(() => render(page))}>Xem trang</button>
+      <button className="tool-btn primary" type="button" disabled={busy || initializing} onClick={() => void run(() => render(page))}>Xem trang</button>
       <button className="tool-btn bordered" type="button" disabled={busy || !shown || shown >= file.pageCount} onClick={() => void run(() => render(shown + 1))}>Trang sau</button>
     </div>
+    {initializing && <p role="status">Đang nạp trang đầu…</p>}
+    {previewError && <p role="alert">{previewError}</p>}
     <p>{file.hasSig ? 'Có dấu hiệu trường chữ ký. Hãy dùng công cụ xác minh chữ ký để kiểm tra hiệu lực.' : 'Không phát hiện dấu hiệu trường chữ ký bằng kiểm tra nhanh.'}</p>
     {image && <img className="pdf-page-preview" src={image} alt={`Trang ${shown}`} />}
   </section>;
