@@ -19,6 +19,24 @@ async function invokeTauri<T>(command: string, args?: Record<string, unknown>): 
   return invoke<T>(command, args);
 }
 
+export interface ExplorerFile {
+  module: 'document' | 'spreadsheet' | 'pdf';
+  file: File;
+}
+
+let explorerFileRequest: Promise<ExplorerFile | undefined> | undefined;
+export function takeExplorerFile(): Promise<ExplorerFile | undefined> {
+  return explorerFileRequest ??= readExplorerFile();
+}
+
+async function readExplorerFile(): Promise<ExplorerFile | undefined> {
+  if (!isTauriRuntime()) return;
+  const info = await invokeTauri<{ filename: string; module: ExplorerFile['module'] } | null>('explorer_file_info');
+  if (!info) return;
+  const bytes = await invokeTauri<ArrayBuffer>('read_explorer_file');
+  return { module: info.module, file: new File([bytes], info.filename) };
+}
+
 export type OcrStatus = { engineInstalled: boolean; vietnameseInstalled: boolean };
 
 export function queryOcr(): Promise<OcrStatus> {

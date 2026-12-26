@@ -3,7 +3,8 @@
 import { describe, expect, it } from 'vitest';
 import JSZip from 'jszip';
 import { degrees, PDFDocument } from 'pdf-lib';
-import { assemblePdf, bookletOrder, cropPdf, imposePdf, overlayPdf, splitPdfIntoZip } from '@infrastructure/pdfLayout';
+import { assemblePdf, bookletOrder, cropPdf, imposePdf, overlayPdf, splitPdfIntoZip, splitPdfSpreads } from '@infrastructure/pdfLayout';
+import { getPdfInfo, rotatePdfPages, setPdfInfo } from '@infrastructure/pdfExtra';
 import { selectionBox } from '@infrastructure/pdfMarkups';
 import { invoiceArchiveEntries } from '../accounting/invoiceArchive';
 import type { ParsedInvoice } from '../accounting/invoice';
@@ -52,6 +53,18 @@ describe('PDF toolkit', () => {
   });
   it('normalizes a reverse mark drag to top-left coordinates', () => {
     expect(selectionBox({ x: 0.75, y: 0.75 }, { x: 0.25, y: 0.5 })).toEqual({ x: 0.25, y: 0.5, width: 0.5, height: 0.25 });
+  });
+  it('splits only selected spreads and uses visible width on rotated pages', async () => {
+    const doc = await PDFDocument.load(await splitPdfSpreads(await pdfFixture(), '2'));
+    expect(doc.getPages().map((page) => [page.getWidth(), page.getHeight()]))
+      .toEqual([[300, 600], [300, 400], [300, 400], [500, 600]]);
+  });
+  it('changes selected rotations and round-trips Vietnamese metadata', async () => {
+    const original = await pdfFixture();
+    const rotated = await rotatePdfPages(original, '1,3', 270);
+    expect((await PDFDocument.load(rotated)).getPages().map((page) => page.getRotation().angle)).toEqual([270, 90, 270]);
+    const output = await setPdfInfo(original, { title: 'Hồ sơ tháng 3', author: 'Hà', subject: 'Đối soát', keywords: 'PDF, sổ sách' });
+    expect(await getPdfInfo(output.buffer as ArrayBuffer)).toMatchObject({ title: 'Hồ sơ tháng 3', author: 'Hà', subject: 'Đối soát' });
   });
 });
 

@@ -1,5 +1,5 @@
 // Copyright (c) 2026 Le Ha. SPDX-License-Identifier: Apache-2.0
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Upload, Download, Archive, Trash2, AlertTriangle, CheckCircle2, FileSpreadsheet } from 'lucide-react';
 import { useAppStore } from '@application/appStore';
 import {
@@ -31,7 +31,7 @@ import {
 type AccTab = 'invoices' | 'misa' | 'reconcile' | 'finance';
 const sourcesByCompany = new Map<string, InvoiceArchiveSources>();
 
-export function AccountingModule() {
+export function AccountingModule({ action }: { action?: string } = {}) {
   const companies = useAppStore((s) => s.companies);
   const activeCompanyId = useAppStore((s) => s.activeCompanyId);
   const invoices = useAppStore((s) => s.invoices);
@@ -45,6 +45,10 @@ export function AccountingModule() {
   const misaRules = misaRulesByCompany[activeCompanyId] ?? [];
 
   const [tab, setTab] = useState<AccTab>('invoices');
+  useEffect(() => {
+    const target = (['invoices', 'misa', 'reconcile', 'finance'] as const).find((item) => item === action);
+    if (target) setTab(target);
+  }, [action]);
   const [dragging, setDragging] = useState(false);
   const [platform, setPlatform] = useState<'MISA_AMIS' | 'MISA_SME'>('MISA_AMIS');
   const [newRule, setNewRule] = useState<MisaMappingRule>({
@@ -317,7 +321,7 @@ export function AccountingModule() {
               <Upload size={22} color="var(--brand-blue)" />
               <div style={{ fontWeight: 600, marginTop: 4 }}>Kéo thả hàng loạt hóa đơn XML, PDF hoặc ZIP vào đây</div>
               <div style={{ fontSize: 11.5, margin: '3px 0 8px' }}>
-                Tự động phân loại Mua vào / Bán ra theo MST công ty ({activeCompany.taxCode || 'chưa khai báo'}), phát hiện trùng, thiếu chữ ký số và ngưỡng thanh toán không dùng tiền mặt.
+                Tự động phân loại Mua vào/Bán ra theo MST công ty ({activeCompany.taxCode || 'chưa khai báo'}), phát hiện trùng, thiếu chữ ký số và ngưỡng thanh toán không dùng tiền mặt.
               </div>
               <button type="button" className="tool-btn primary" onClick={() => xmlInputRef.current?.click()}>Chọn file từ máy</button>
             </div>
@@ -340,7 +344,7 @@ export function AccountingModule() {
                     <th>Loại</th>
                     <th>Số HĐ</th>
                     <th>Ngày lập</th>
-                    <th>Người bán / MST</th>
+                    <th>Người bán/MST</th>
                     <th className="num">Tiền hàng</th>
                     <th className="num">Thuế GTGT</th>
                     <th className="num">Tổng TT</th>
@@ -438,7 +442,7 @@ export function AccountingModule() {
         {tab === 'reconcile' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             <div className="card">
-              <h2 className="card-title">Đối soát hai nguồn dữ liệu (Hóa đơn ↔ Sổ sách / Ngân hàng ↔ Sổ quỹ)</h2>
+              <h2 className="card-title">Đối soát hai nguồn dữ liệu (Hóa đơn ↔ Sổ sách/Ngân hàng ↔ Sổ quỹ)</h2>
               <div className="grid-2" style={{ marginBottom: 10 }}>
                 <div className="field"><label>Nguồn A (CSV: date,reference,description,amount,taxCode)</label><textarea rows={4} value={leftText} onChange={(e) => setLeftText(e.target.value)} style={{ fontFamily: 'var(--font-mono)', fontSize: 11.5 }} /></div>
                 <div className="field"><label>Nguồn B (CSV: date,reference,description,amount,taxCode)</label><textarea rows={4} value={rightText} onChange={(e) => setRightText(e.target.value)} style={{ fontFamily: 'var(--font-mono)', fontSize: 11.5 }} /></div>
@@ -447,7 +451,7 @@ export function AccountingModule() {
                 <div className="kpi-card"><div className="kpi-label">Khớp chính xác</div><div className="kpi-value" style={{ color: 'var(--success)' }}>{reconciliation.exactMatches.length}</div></div>
                 <div className="kpi-card"><div className="kpi-label">Đề xuất ghép (cần duyệt)</div><div className="kpi-value" style={{ color: 'var(--warning)' }}>{reconciliation.suggestedMatches.length}</div></div>
                 <div className="kpi-card"><div className="kpi-label">Lệch tổng A - B</div><div className="kpi-value">{formatVnd(reconciliation.netVariance, true)}</div></div>
-                <div className="kpi-card"><div className="kpi-label">Chưa khớp (A / B)</div><div className="kpi-value">{reconciliation.onlyInLeft.length} / {reconciliation.onlyInRight.length}</div></div>
+                <div className="kpi-card"><div className="kpi-label">Chưa khớp (A/B)</div><div className="kpi-value">{reconciliation.onlyInLeft.length}/{reconciliation.onlyInRight.length}</div></div>
               </div>
               <button
                 type="button"
@@ -469,7 +473,7 @@ export function AccountingModule() {
 
             <div className="grid-2">
               <div className="card">
-                <h2 className="card-title">Lịch khấu hao TSCĐ / Phân bổ CCDC</h2>
+                <h2 className="card-title">Lịch khấu hao TSCĐ/Phân bổ CCDC</h2>
                 <div className="form-row">
                   <div className="field"><label>Nguyên giá (VND)</label><input type="number" value={depCost} onChange={(e) => setDepCost(Number(e.target.value))} /></div>
                   <div className="field"><label>Số kỳ</label><input type="number" value={depPeriods} onChange={(e) => setDepPeriods(Number(e.target.value))} /></div>
@@ -523,7 +527,7 @@ export function AccountingModule() {
             </div>
 
             <div className="card">
-              <h2 className="card-title">Quy đổi giá trước / sau thuế GTGT</h2>
+              <h2 className="card-title">Quy đổi giá trước/sau thuế GTGT</h2>
               <div className="form-row">
                 <div className="field"><label>Số tiền</label><input type="number" value={vatAmt} onChange={(e) => setVatAmt(Number(e.target.value))} /></div>
                 <div className="field">

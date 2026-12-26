@@ -1,5 +1,5 @@
 // Copyright (c) 2026 Le Ha. SPDX-License-Identifier: Apache-2.0
-import { lazy, Suspense, useEffect } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import {
   Home,
   FileSpreadsheet,
@@ -33,6 +33,9 @@ import { APP_NAME, ABOUT_SUMMARY } from '@domain/shared/types';
 import { AboutModal, SplashOverlay } from '@ui/components/Overlays';
 import { CommandPalette } from '@ui/components/CommandPalette';
 import { useRuleUpdates } from '@application/ruleUpdates';
+import { ModuleLauncher } from '@ui/components/ModuleLauncher';
+import { MODULE_TOOLS } from '@ui/modules/moduleCatalog';
+import { takeExplorerFile, type ExplorerFile } from '@infrastructure/tauriBridge';
 
 const HomeModule = lazy(() => import('@ui/modules/HomeModule').then((m) => ({ default: m.HomeModule })));
 const SpreadsheetModule = lazy(() => import('@ui/modules/SpreadsheetModule').then((m) => ({ default: m.SpreadsheetModule })));
@@ -74,27 +77,38 @@ const SIDEBAR_GROUPS: Array<{ title: string; items: ModuleId[] }> = [
   { title: 'Công cụ', items: ['pdf', 'scan', 'image', 'data', 'productivity', 'workflow', 'ai'] },
 ];
 
-function renderModule(module: ModuleId) {
+function renderWork(module: ModuleId, action?: string, file?: File) {
   switch (module) {
     case 'home': return <HomeModule />;
-    case 'spreadsheet': return <SpreadsheetModule />;
-    case 'document': return <DocumentModule />;
-    case 'presentation': return <PresentationModule />;
+    case 'spreadsheet': return <SpreadsheetModule action={action} launchFile={file} />;
+    case 'document': return <DocumentModule action={action} launchFile={file} />;
+    case 'presentation': return <PresentationModule action={action} />;
     case 'project': return <ProjectModule />;
-    case 'accounting': return <AccountingModule />;
-    case 'tax': return <TaxModule />;
-    case 'hr': return <HrModule />;
-    case 'pdf': return <PdfStudioModule />;
-    case 'scan': return <ScanReviewModule />;
-    case 'image': return <ImageStudioModule />;
-    case 'data': return <DataToolkitModule />;
+    case 'accounting': return <AccountingModule action={action} />;
+    case 'tax': return <TaxModule action={action} />;
+    case 'hr': return <HrModule action={action} />;
+    case 'pdf': return <PdfStudioModule launchFile={file} />;
+    case 'scan': return <ScanReviewModule action={action} />;
+    case 'image': return <ImageStudioModule action={action} />;
+    case 'data': return <DataToolkitModule action={action} />;
     case 'productivity': return <ProductivityModule />;
     case 'workflow': return <WorkflowModule />;
     case 'ai': return <AiAssistantModule />;
   }
 }
 
+function renderModule(module: ModuleId, explorerFile?: ExplorerFile) {
+  const file = explorerFile?.module === module ? explorerFile.file : undefined;
+  if (module === 'home' || module === 'pdf') return renderWork(module, undefined, file);
+  const tools = MODULE_TOOLS[module];
+  return <ModuleLauncher key={`${module}:${file?.name ?? ''}`} title={MODULE_LABELS[module]} icon={MODULE_ICONS[module]}
+    description={tools.description} items={tools.cards} initialAction={file ? 'edit' : undefined}>
+    {(action) => <Suspense fallback={<p className="launch-empty">Đang nạp công cụ…</p>}>{renderWork(module, action, file)}</Suspense>}
+  </ModuleLauncher>;
+}
+
 export default function App() {
+  const [explorerFile, setExplorerFile] = useState<ExplorerFile>();
   const automaticRuleCheck = useRuleUpdates((s) => s.automatic);
   const pendingRulePack = useRuleUpdates((s) => s.candidate);
   const theme = useAppStore((s) => s.theme);
@@ -122,6 +136,18 @@ export default function App() {
   const toastMessage = useAppStore((s) => s.toastMessage);
 
   useEffect(() => {
+    let active = true;
+    void takeExplorerFile().then((incoming) => {
+      if (!active || !incoming) return;
+      setExplorerFile(incoming);
+      openModule(incoming.module);
+    }).catch((error: unknown) => {
+      if (active) useAppStore.getState().showToast(`Không thể mở tệp: ${String(error)}`);
+    });
+    return () => { active = false; };
+  }, [openModule]);
+
+  useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
   }, [theme]);
 
@@ -145,7 +171,7 @@ export default function App() {
             <img src="/brand/leha-office-pro-mark.svg" alt={APP_NAME} />
             <span>{APP_NAME}</span>
           </button>
-          <button type="button" className="qat-btn" onClick={toggleSidebar} title="Thu gọn / Mở rộng thanh bên">
+          <button type="button" className="qat-btn" onClick={toggleSidebar} title="Thu gọn/Mở rộng thanh bên">
             {sidebarCollapsed ? <PanelLeftOpen size={15} /> : <PanelLeftClose size={15} />}
           </button>
           <div className="topbar-divider" />
@@ -176,7 +202,7 @@ export default function App() {
             className="company-select"
             value={activeCompanyId}
             onChange={(e) => setActiveCompany(e.target.value)}
-            title="Chọn Workspace công ty / MST"
+            title="Chọn Workspace công ty/MST"
           >
             {companies.map((c) => (
               <option key={c.id} value={c.id}>
@@ -187,7 +213,7 @@ export default function App() {
           <button type="button" className={`qat-btn ${splitView ? 'active' : ''}`} onClick={toggleSplitView} title="Chia đôi màn hình (Split View)">
             <Columns2 size={14} />
           </button>
-          <button type="button" className="qat-btn" onClick={toggleTheme} title="Đổi giao diện Sáng / Tối">
+          <button type="button" className="qat-btn" onClick={toggleTheme} title="Đổi giao diện Sáng/Tối">
             {theme === 'light' ? <Moon size={14} /> : <Sun size={14} />}
           </button>
           <button type="button" className="qat-btn" onClick={() => setAboutOpen(true)} title="Thông tin ứng dụng & Cập nhật">
@@ -269,7 +295,7 @@ export default function App() {
           <div className="panes-container">
             <main className="pane-primary">
               <Suspense fallback={<div style={{ padding: 20, color: 'var(--text-muted)' }}>Đang nạp phân hệ...</div>}>
-                {renderModule(activeTab.module)}
+                {renderModule(activeTab.module, explorerFile)}
               </Suspense>
             </main>
 
@@ -302,7 +328,7 @@ export default function App() {
       {/* Status Bar & Compact Footer */}
       <footer className="statusbar">
         <div className="statusbar-group">
-          <span className="status-badge ok"><ShieldCheck size={12} /> Offline / Local-first</span>
+          <span className="status-badge ok"><ShieldCheck size={12} /> Offline/Local-first</span>
           <span>MST: {activeCompany.taxCode || 'Chưa cấu hình'}</span>
           <span>Rule Pack: {rulePackVersion}</span>
           {pendingRulePack && <button type="button" className="tool-btn" onClick={() => openModule('tax')}>Gói quy tắc chờ duyệt</button>}

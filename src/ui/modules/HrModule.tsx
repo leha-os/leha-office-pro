@@ -1,5 +1,5 @@
 // Copyright (c) 2026 Le Ha. SPDX-License-Identifier: Apache-2.0
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Upload, Download, AlertTriangle, Printer } from 'lucide-react';
 import { useAppStore } from '@application/appStore';
 import { useRuleUpdates } from '@application/ruleUpdates';
@@ -17,7 +17,7 @@ import { downloadText, exportRecordsToXlsx } from '@infrastructure/fileAdapters'
 
 type HrTab = 'calc' | 'batch' | 'scenarios';
 
-export function HrModule() {
+export function HrModule({ action }: { action?: string } = {}) {
   const employees = useAppStore((s) => s.employees);
   const setEmployees = useAppStore((s) => s.setEmployees);
   const showToast = useAppStore((s) => s.showToast);
@@ -25,6 +25,13 @@ export function HrModule() {
 
   const [tab, setTab] = useState<HrTab>('calc');
   const [mode, setMode] = useState<'g2n' | 'n2g'>('g2n');
+  useEffect(() => {
+    if (action === 'batch' || action === 'scenarios') setTab(action);
+    if (action === 'gross' || action === 'net') {
+      setTab('calc');
+      setMode(action === 'gross' ? 'g2n' : 'n2g');
+    }
+  }, [action]);
   const [salaryInput, setSalaryInput] = useState(25_000_000);
   const [dependents, setDependents] = useState(1);
   const [region, setRegion] = useState<1 | 2 | 3 | 4>(1);

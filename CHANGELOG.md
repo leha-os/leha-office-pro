@@ -3,6 +3,16 @@
 All notable changes to **LEHA Office Pro** are documented in this file.
 This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.5.0] - 2026-12-25
+
+- Start directly in a searchable office launcher with categories and pinned apps. Every module opens its own launcher.
+- PDF Studio presents 31 searchable tool entries, each with a dedicated workflow.
+- Added rotated-page-aware spread splitting and page numbering, selectable rotation, blank-page detection, metadata editing, attachment ZIP export, Vietnamese watermarks, grayscale and ZIP batch compression.
+- Removed spaces around slash separators in built-in UI text while preserving imported document content.
+- Added 23 templates across Word, Excel, presentations and projects, including administrative forms, recruiting, cash-flow and asset tracking.
+- Added offline batch image conversion and resize presets with ZIP export.
+- The Windows installer registers for Open with and Default apps for DOCX, XLSX, XLS, CSV and PDF.
+
 ## [0.4.0] - 2026-12-25
 
 - PDF Studio toolbox with page assembly, split-to-ZIP, N-up/booklet layout, crop, overlay, form flattening, Unicode labels, PNG stamps, raster redaction, DOCX text and XLSX table extraction, and direct OCR and comparison tabs.

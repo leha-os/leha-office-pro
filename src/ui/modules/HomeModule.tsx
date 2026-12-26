@@ -13,25 +13,35 @@ import {
   Workflow,
   Bot,
   Plus,
-  ShieldCheck,
+  ArrowRight,
+  CalendarDays,
+  ScanText,
+  GanttChartSquare,
+  StickyNote,
+  Building2,
+  LayoutGrid,
 } from 'lucide-react';
 import { useAppStore, type ModuleId } from '@application/appStore';
 import { generateTaxCalendar } from '@domain/tax/vatReturn';
 import { formatVnd } from '@domain/shared/types';
 import { validateVietnameseTaxCode } from '@domain/shared/vietnamese';
+import { ToolLauncher, type LauncherItem } from '@ui/components/ToolLauncher';
 
-const QUICK_LAUNCH: Array<{ id: ModuleId; title: string; desc: string; icon: typeof FileSpreadsheet }> = [
-  { id: 'spreadsheet', title: 'Bảng tính', desc: 'XLSX/XLS/ODS/CSV, 80+ hàm, Pivot, Diff', icon: FileSpreadsheet },
-  { id: 'document', title: 'Văn bản (NĐ 30)', desc: 'DOCX, mẫu hành chính, Mail Merge', icon: FileText },
-  { id: 'presentation', title: 'Trình chiếu', desc: 'PPTX, báo cáo quản trị, Presenter View', icon: Presentation },
-  { id: 'accounting', title: 'Kế toán & HĐĐT', desc: 'XML/ZIP, MISA AMIS/SME, đối soát, tài chính', icon: ReceiptText },
-  { id: 'tax', title: 'Thuế & Pháp lý', desc: '01/GTGT, HTKK XML, Rule Engine có phiên bản', icon: Scale },
-  { id: 'hr', title: 'Nhân sự & Lương', desc: 'Gross↔Net, OT, bất thường, phiếu lương', icon: Users },
-  { id: 'pdf', title: 'PDF Studio', desc: 'Gộp, tách, xoay, watermark, Form, ảnh→PDF', icon: FileBox },
-  { id: 'image', title: 'Ảnh & Scan', desc: 'Tách nền chữ ký, làm trắng scan, xóa EXIF', icon: ImageIcon },
-  { id: 'data', title: 'Dữ liệu & Tệp', desc: 'Gộp/tách Excel, VNI/TCVN3, QR, SHA-256', icon: Database },
-  { id: 'workflow', title: 'Smart Workflow', desc: 'Chạy quy trình liên phân hệ có xem trước', icon: Workflow },
-  { id: 'ai', title: 'Trợ lý AI nội bộ', desc: 'Local-first offline, không gửi dữ liệu mật', icon: Bot },
+const QUICK_LAUNCH: readonly LauncherItem<ModuleId>[] = [
+  { id: 'pdf', title: 'PDF Studio', description: 'Chuyển đổi, sắp xếp, che thông tin và nén PDF', category: 'Văn phòng', color: 'rose', icon: FileBox },
+  { id: 'spreadsheet', title: 'Bảng tính', description: 'Công thức, bảng tổng hợp và đối chiếu dữ liệu', category: 'Văn phòng', color: 'green', icon: FileSpreadsheet, keywords: 'Excel XLSX' },
+  { id: 'document', title: 'Văn bản', description: 'Soạn DOCX, mở mẫu hành chính và trộn thư', category: 'Văn phòng', color: 'blue', icon: FileText, keywords: 'Word nghị định 30' },
+  { id: 'presentation', title: 'Trình chiếu', description: 'Mẫu báo cáo và bài chiếu PPTX', category: 'Văn phòng', color: 'amber', icon: Presentation },
+  { id: 'project', title: 'Quản lý dự án', description: 'Gantt, mốc bàn giao và đường găng', category: 'Văn phòng', color: 'teal', icon: GanttChartSquare },
+  { id: 'accounting', title: 'Kế toán và hóa đơn', description: 'Đối soát, bảng kê MISA và hồ sơ ZIP', category: 'Nghiệp vụ', color: 'teal', icon: ReceiptText },
+  { id: 'tax', title: 'Thuế và pháp lý', description: 'Lịch nghĩa vụ, dự tính thuế và quy tắc', category: 'Nghiệp vụ', color: 'amber', icon: Scale },
+  { id: 'hr', title: 'Nhân sự và tiền lương', description: 'Gross↔Net, làm thêm giờ và phiếu lương', category: 'Nghiệp vụ', color: 'violet', icon: Users },
+  { id: 'scan', title: 'Scan và so sánh tệp', description: 'OCR hóa đơn và đối chiếu PDF, Word, Excel', category: 'Tiện ích', color: 'rose', icon: ScanText },
+  { id: 'image', title: 'Ảnh và bản scan', description: 'Làm trắng nền và tách nền chữ ký', category: 'Tiện ích', color: 'blue', icon: ImageIcon },
+  { id: 'data', title: 'Dữ liệu và tệp', description: 'Đổi bảng mã, tạo mã QR và kiểm tra tệp trùng', category: 'Tiện ích', color: 'green', icon: Database },
+  { id: 'productivity', title: 'Ghi chú và nhắc việc', description: 'Ghi nhanh, tính toán và theo dõi việc cần làm', category: 'Tiện ích', color: 'amber', icon: StickyNote },
+  { id: 'workflow', title: 'Quy trình', description: 'Chạy liên tiếp các bước xử lý nghiệp vụ', category: 'Tiện ích', color: 'teal', icon: Workflow },
+  { id: 'ai', title: 'Trợ lý AI', description: 'Hỗ trợ công thức và thao tác văn phòng', category: 'Tiện ích', color: 'violet', icon: Bot },
 ];
 
 export function HomeModule() {
@@ -46,10 +56,13 @@ export function HomeModule() {
   const rulePackVersion = useAppStore((s) => s.rulePackVersion);
   const auditLogs = useAppStore((s) => s.auditLogs);
   const showToast = useAppStore((s) => s.showToast);
+  const pinnedTools = useAppStore((s) => s.pinnedTools);
+  const togglePin = useAppStore((s) => s.togglePinTool);
 
   const activeCompany = companies.find((c) => c.id === activeCompanyId) ?? companies[0];
   const [newName, setNewName] = useState('');
   const [newMst, setNewMst] = useState('');
+  const [workspace, setWorkspace] = useState(false);
 
   const deadlines = generateTaxCalendar(new Date().getFullYear());
   const nextDeadline = deadlines.find((d) => d.daysLeft >= 0) ?? deadlines[deadlines.length - 1];
@@ -76,21 +89,28 @@ export function HomeModule() {
   }
 
   return (
-    <div className="module-page">
-      <div className="module-header">
-        <div>
-          <h1 className="module-title">Tổng quan không gian làm việc</h1>
-          <p className="module-subtitle">
-            {activeCompany.name} {activeCompany.taxCode ? `· MST: ${activeCompany.taxCode}` : '· Chưa khai báo MST'}
-          </p>
-        </div>
-        <span className="tag ok">
-          <ShieldCheck size={12} style={{ marginRight: 4 }} /> Dữ liệu lưu cục bộ (Offline)
-        </span>
-      </div>
-
-      <div className="module-scroll">
-        <div className="grid-4" style={{ marginBottom: 14 }}>
+    <div className="module-page launch-page">
+      <div className="module-scroll launch-scroll">
+        <div className="launch-shell">
+          <header className="launch-hero launch-hero-home">
+            <div>
+              <div className="launch-context"><Building2 size={15} /> {activeCompany.name}{activeCompany.taxCode ? ` · MST ${activeCompany.taxCode}` : ''}</div>
+              <h1>Không gian làm việc</h1>
+              <div className="launch-hero-actions">
+                <button className="launch-primary" type="button" onClick={() => openModule('pdf')}>Mở PDF Studio <ArrowRight size={17} /></button>
+                <button className="launch-secondary" type="button" onClick={() => openModule('scan')}>Scan hóa đơn <ScanText size={17} /></button>
+              </div>
+            </div>
+            <img className="launch-hero-mark" src="/brand/leha-office-pro-mark.svg" alt="" />
+          </header>
+          <nav className="launch-home-nav" aria-label="Không gian làm việc">
+            <button type="button" className="launch-filter" aria-pressed={!workspace} onClick={() => setWorkspace(false)}><LayoutGrid size={15} /> Ứng dụng</button>
+            <button type="button" className="launch-filter" aria-pressed={workspace} onClick={() => setWorkspace(true)}><Building2 size={15} /> Hồ sơ và nhật ký</button>
+            {nextDeadline.daysLeft >= 0 && <button type="button" className="launch-calendar" onClick={() => openModule('tax')}><CalendarDays size={15} /> Hạn thuế {nextDeadline.dueDate}</button>}
+          </nav>
+          {!workspace && <ToolLauncher items={QUICK_LAUNCH} label="Ứng dụng văn phòng" onOpen={openModule} pinned={new Set(pinnedTools)} onPin={togglePin} />}
+          {workspace && <>
+          <div className="grid-4" style={{ marginBottom: 14 }}>
           <div className="kpi-card">
             <div className="kpi-label">Hóa đơn đã nạp</div>
             <div className="kpi-value">{invoices.length}</div>
@@ -115,31 +135,9 @@ export function HomeModule() {
           </div>
         </div>
 
-        <h2 className="card-title" style={{ marginBottom: 8 }}>Truy cập nhanh các phân hệ</h2>
-        <div className="grid-4" style={{ marginBottom: 16 }}>
-          {QUICK_LAUNCH.map((item) => {
-            const Icon = item.icon;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                className="card"
-                style={{ textAlign: 'left', display: 'flex', flexDirection: 'column', gap: 5 }}
-                onClick={() => openModule(item.id)}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', gap: 7, fontWeight: 600, color: 'var(--brand-blue)' }}>
-                  <Icon size={16} />
-                  <span>{item.title}</span>
-                </div>
-                <span style={{ fontSize: 11.5, color: 'var(--text-secondary)' }}>{item.desc}</span>
-              </button>
-            );
-          })}
-        </div>
-
         <div className="grid-2">
           <div className="card">
-            <h2 className="card-title">Hồ sơ công ty / Workspace theo MST</h2>
+            <h2 className="card-title">Hồ sơ công ty/Workspace theo MST</h2>
             <div className="form-row">
               <div className="field">
                 <label>Tên doanh nghiệp</label>
@@ -226,6 +224,7 @@ export function HomeModule() {
               </table>
             </div>
           </div>
+        </div></>}
         </div>
       </div>
     </div>

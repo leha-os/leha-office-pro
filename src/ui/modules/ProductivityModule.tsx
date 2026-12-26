@@ -51,7 +51,7 @@ export function ProductivityModule() {
       <div className="module-scroll">
         <div className="grid-2" style={{ alignItems: 'start' }}>
           <div className="card">
-            <h2 className="card-title">Ghi chú nhanh</h2>
+            <h2 data-launch-target="notes" className="card-title">Ghi chú nhanh</h2>
             <div className="field" style={{ marginBottom: 6 }}><input value={noteTitle} onChange={(e) => setNoteTitle(e.target.value)} placeholder="Tiêu đề ghi chú..." /></div>
             <div className="field" style={{ marginBottom: 6 }}><textarea rows={2} value={noteBody} onChange={(e) => setNoteBody(e.target.value)} placeholder="Nội dung..." /></div>
             <button type="button" className="tool-btn primary" style={{ marginBottom: 10 }} onClick={() => { if (noteTitle.trim()) { addNote(noteTitle, noteBody); setNoteTitle(''); setNoteBody(''); } }}>
@@ -66,7 +66,7 @@ export function ProductivityModule() {
           </div>
 
           <div className="card">
-            <h2 className="card-title"><CheckSquare size={14} style={{ verticalAlign: 'middle', marginRight: 6 }} /> Nhắc việc & Hạn công việc</h2>
+            <h2 data-launch-target="tasks" className="card-title"><CheckSquare size={14} style={{ verticalAlign: 'middle', marginRight: 6 }} /> Nhắc việc & Hạn công việc</h2>
             <div className="form-row">
               <div className="field"><input value={taskTitle} onChange={(e) => setTaskTitle(e.target.value)} placeholder="Tên công việc..." /></div>
               <div className="field" style={{ maxWidth: 140 }}><input type="date" value={taskDue} onChange={(e) => setTaskDue(e.target.value)} /></div>
@@ -83,7 +83,7 @@ export function ProductivityModule() {
           </div>
 
           <div className="card">
-            <h2 className="card-title"><Calculator size={14} style={{ verticalAlign: 'middle', marginRight: 6 }} /> Máy tính công thức & Chọn màu</h2>
+            <h2 data-launch-target="calculator" className="card-title"><Calculator size={14} style={{ verticalAlign: 'middle', marginRight: 6 }} /> Máy tính công thức & Chọn màu</h2>
             <div className="field" style={{ marginBottom: 6 }}>
               <label>Biểu thức (hỗ trợ cả hàm Excel như PMT, VAT_FROM_NET...)</label>
               <input value={calcExpr} onChange={(e) => setCalcExpr(e.target.value)} style={{ fontFamily: 'var(--font-mono)' }} />
@@ -96,7 +96,7 @@ export function ProductivityModule() {
           </div>
 
           <div className="card">
-            <h2 className="card-title"><Clipboard size={14} style={{ verticalAlign: 'middle', marginRight: 6 }} /> Clipboard History & Phím tắt</h2>
+            <h2 data-launch-target="clipboard" className="card-title"><Clipboard size={14} style={{ verticalAlign: 'middle', marginRight: 6 }} /> Clipboard History & Phím tắt</h2>
             <div className="form-row">
               <div className="field"><input value={clipDraft} onChange={(e) => setClipDraft(e.target.value)} placeholder="Lưu nhanh đoạn văn bản..." /></div>
               <button type="button" className="tool-btn bordered" onClick={() => { pushClipboard(clipDraft); setClipDraft(''); }}>Lưu</button>
@@ -107,7 +107,7 @@ export function ProductivityModule() {
               ))}
             </div>
             <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>
-              Phím tắt: <code>Ctrl+K</code> Tìm chức năng · <code>F2</code> Sửa ô · <code>Ctrl+Z / Ctrl+Y</code> Hoàn tác / Làm lại bảng tính.
+              Phím tắt: <code>Ctrl+K</code> Tìm chức năng · <code>F2</code> Sửa ô · <code>Ctrl+Z/Ctrl+Y</code> Hoàn tác/Làm lại bảng tính.
             </div>
           </div>
         </div>

@@ -11,8 +11,12 @@ function errorText(error: unknown) {
   return error instanceof Error ? error.message : String(error);
 }
 
-export function ScanReviewModule() {
+export function ScanReviewModule({ action }: { action?: string } = {}) {
   const [tab, setTab] = useState<'scan' | 'compare'>('scan');
+  useEffect(() => {
+    const target = (['scan', 'compare'] as const).find((item) => item === action);
+    if (target) setTab(target);
+  }, [action]);
   return <div className="module-page">
     <div className="module-header">
       <div>
@@ -130,7 +134,7 @@ export function InvoiceScan() {
         <thead><tr><th>Tệp</th><th>MST gợi ý</th><th>Số hóa đơn gợi ý</th><th>Trạng thái</th></tr></thead>
         <tbody>{filtered.map((row, index) => <tr key={`${row.name}-${index}`}>
           <td>{row.text ? <details><summary>{row.name}</summary><pre className="scan-text">{row.text}</pre></details> : row.name}</td>
-          <td>{row.taxCodes.join(' / ') || '—'}</td><td>{row.invoiceNumber || '—'}</td>
+          <td>{row.taxCodes.join('/') || '—'}</td><td>{row.invoiceNumber || '—'}</td>
           <td><span className={`tag ${row.state === 'ready' ? 'ok' : row.state === 'duplicate' ? 'warn' : 'err'}`}>{row.message}</span></td>
         </tr>)}</tbody>
       </table></div>

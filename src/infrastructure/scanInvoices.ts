@@ -133,7 +133,7 @@ export async function archiveScans(results: ScanResult[], period: string) {
       folder.file(`PDF/${row.outputName}.pdf`, row.pdf);
       folder.file(`Van-ban/${row.outputName}.txt`, row.text);
     }
-    csv.push([row.name, row.pdf ? `PDF/${row.outputName}.pdf` : '', row.taxCodes.join(' / '), row.invoiceNumber, row.message]);
+    csv.push([row.name, row.pdf ? `PDF/${row.outputName}.pdf` : '', row.taxCodes.join('/'), row.invoiceNumber, row.message]);
   }
   folder.file('Bang-ra-soat.csv', reviewCsv(csv));
   return zip.generateAsync({ type: 'blob', compression: 'DEFLATE' });

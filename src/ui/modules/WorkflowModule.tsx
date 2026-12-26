@@ -85,7 +85,7 @@ export function WorkflowModule() {
       return;
     }
 
-    showToast('Workflow này đang sử dụng dữ liệu từ Bảng tính / Nhân sự.');
+    showToast('Workflow này đang sử dụng dữ liệu từ Bảng tính/Nhân sự.');
   }
 
   return (
@@ -98,7 +98,7 @@ export function WorkflowModule() {
       </div>
 
       <div className="module-scroll">
-        <div className="grid-2">
+        <div data-launch-target="presets" className="grid-2">
           {workflows.map((wf) => (
             <div key={wf.id} className="card">
               <h2 className="card-title">{wf.name}</h2>

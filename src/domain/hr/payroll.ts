@@ -122,7 +122,7 @@ export function calculateGrossToNet(
   const employerTotalCost = employerSi + employerHi + employerUi + employerUnion;
 
   return {
-    ruleVersion: `PIT ${pitRule.version} / SI ${siRule.version}`,
+    ruleVersion: `PIT ${pitRule.version}/SI ${siRule.version}`,
     pitLegalBasis: pitRule.legalBasis.documentNumber,
     siLegalBasis: siRule.legalBasis.documentNumber,
     grossTotal,

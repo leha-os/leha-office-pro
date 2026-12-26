@@ -41,4 +41,29 @@ export const DECK_TEMPLATES = [
     ['Chi phí theo hạng mục', ['Chi phí cố định và biến đổi', 'Giải thích thay đổi so với kỳ trước']],
     ['Phương án phê duyệt', ['Các khoản bắt buộc và khoản có thể giãn', 'Mốc giải ngân và người duyệt']],
   ]),
+  template('Họp giao ban tuần', 'teal', [
+    ['Ưu tiên tuần [Tuần]', ['Ba mục tiêu chính', 'Thay đổi cần thông báo']],
+    ['Công việc tồn', ['Việc chậm và nguyên nhân', 'Nguồn lực cần hỗ trợ']],
+    ['Kết luận', ['Người phụ trách, đầu ra và thời hạn']],
+  ]),
+  template('Kế hoạch tuyển dụng quý', 'navy', [
+    ['Nhu cầu tuyển dụng', ['Vị trí, số lượng và mức ưu tiên', 'Ngân sách và mốc nhận việc']],
+    ['Kênh và quy trình', ['Nguồn ứng viên', 'Phân công từng vòng tuyển dụng']],
+    ['Theo dõi hiệu quả', ['Thời gian tuyển, chi phí và tỷ lệ nhận việc']],
+  ]),
+  template('Đào tạo an toàn và nội quy', 'slate', [
+    ['Mục tiêu buổi đào tạo', ['Áp dụng nội quy vào công việc', 'Quy trình báo cáo và liên hệ hỗ trợ']],
+    ['Tình huống thực hành', ['Tình huống thường gặp', 'Cách xử lý và người cần thông báo']],
+    ['Xác nhận tham dự', ['Ghi nhận kết quả và câu hỏi còn mở']],
+  ]),
+  template('Báo cáo công nợ', 'teal', [
+    ['Tổng quan công nợ', ['Phải thu và phải trả cuối kỳ', 'Tỷ trọng khoản quá hạn']],
+    ['Các khoản cần ưu tiên', ['Đối tác, mức dư và số ngày quá hạn', 'Nguyên nhân và kế hoạch xử lý']],
+    ['Cam kết kỳ tới', ['Mục tiêu thu hồi và mốc đối chiếu']],
+  ]),
+  template('Bàn giao dự án', 'dark', [
+    ['Phạm vi bàn giao', ['Đầu ra đã nghiệm thu', 'Tài liệu, dữ liệu và quyền truy cập']],
+    ['Vận hành', ['Đầu mối hỗ trợ', 'Việc còn tồn và thời gian xử lý']],
+    ['Xác nhận', ['Điều kiện chấp nhận và ngày bàn giao']],
+  ]),
 ];

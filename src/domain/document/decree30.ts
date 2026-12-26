@@ -1,7 +1,8 @@
 // Copyright (c) 2026 Le Ha. SPDX-License-Identifier: Apache-2.0
 
 export type Decree30DocType = 'cong-van' | 'quyet-dinh' | 'thong-bao' | 'to-trinh' | 'bien-ban' | 'hop-dong-ld' | 'thu-moi'
-  | 'ban-giao' | 'doi-chieu-cong-no' | 'de-nghi-thanh-toan' | 'xac-nhan-cong-tac';
+  | 'ban-giao' | 'doi-chieu-cong-no' | 'de-nghi-thanh-toan' | 'xac-nhan-cong-tac'
+  | 'nghi-phep' | 'danh-gia-thu-viec' | 'yeu-cau-tuyen-dung' | 'tam-ung' | 'kiem-ke' | 'luan-chuyen-ho-so';
 
 export interface DocumentTemplate {
   id: Decree30DocType;
@@ -111,7 +112,7 @@ export const DECREE30_TEMPLATES: DocumentTemplate[] = [
   },
   {
     id: 'bien-ban',
-    label: 'Biên bản họp / điều chỉnh HĐ',
+    label: 'Biên bản họp/điều chỉnh HĐ',
     issuingOrg: 'CÔNG TY TNHH {{ten_cong_ty}}',
     docNumber: 'Số: .../BB-HĐĐT',
     placeAndDate: 'TP. Hồ Chí Minh, ngày ... tháng ... năm 2026',
@@ -136,7 +137,7 @@ export const DECREE30_TEMPLATES: DocumentTemplate[] = [
     docNumber: 'Số: {{ma_nv}}/2026/HĐLĐ',
     placeAndDate: 'TP. Hồ Chí Minh, ngày ... tháng ... năm 2026',
     title: 'HỢP ĐỒNG LAO ĐỘNG',
-    subject: 'Xác định thời hạn / Không xác định thời hạn',
+    subject: 'Xác định thời hạn/Không xác định thời hạn',
     bodyParagraphs: [
       'Người sử dụng lao động: {{ten_cong_ty}} (MST: {{mst_cong_ty}}).',
       'Người lao động: Ông/Bà {{ho_ten}} — CCCD: {{cccd}} — Chức danh: {{chuc_vu}}.',
@@ -152,7 +153,7 @@ export const DECREE30_TEMPLATES: DocumentTemplate[] = [
   },
   {
     id: 'thu-moi',
-    label: 'Thư mời / Offer Letter',
+    label: 'Thư mời/Offer Letter',
     issuingOrg: 'CÔNG TY TNHH {{ten_cong_ty}}',
     docNumber: 'Số: .../TM-NS',
     placeAndDate: 'TP. Hồ Chí Minh, ngày ... tháng ... năm 2026',
@@ -192,6 +193,42 @@ export const DECREE30_TEMPLATES: DocumentTemplate[] = [
     'Chức danh {{chuc_vu}}. Ngày bắt đầu làm việc {{ngay_vao_lam}}.',
     'Mục đích cấp xác nhận: {{muc_dich}}.',
   ]),
+  internalTemplate('nghi-phep', 'Đơn đề nghị nghỉ phép', 'ĐƠN ĐỀ NGHỊ NGHỈ PHÉP', 'Kỳ nghỉ từ {{tu_ngay}} đến {{den_ngay}}', [
+    'Người đề nghị: {{ho_ten}}. Bộ phận: {{phong_ban}}.',
+    'Loại nghỉ: {{loai_nghi}}. Thời gian: {{tu_ngay}} đến {{den_ngay}}.',
+    'Công việc cần bàn giao và người tiếp nhận: {{ban_giao}}.',
+    'Ý kiến quản lý trực tiếp và xác nhận của nhân sự: {{xac_nhan}}.',
+  ]),
+  internalTemplate('danh-gia-thu-viec', 'Phiếu đánh giá thử việc', 'PHIẾU ĐÁNH GIÁ THỬ VIỆC', 'Nhân sự {{ho_ten}}', [
+    'Vị trí: {{vi_tri}}. Kỳ đánh giá: {{ky_danh_gia}}.',
+    'Mục tiêu giao trong kỳ và kết quả có minh chứng: {{ket_qua}}.',
+    'Điểm cần phát triển và hỗ trợ cần thiết: {{ho_tro}}.',
+    'Đề xuất và ý kiến các bên: {{de_xuat}}.',
+  ]),
+  internalTemplate('yeu-cau-tuyen-dung', 'Phiếu yêu cầu tuyển dụng', 'PHIẾU YÊU CẦU TUYỂN DỤNG', 'Bộ phận {{phong_ban}}', [
+    'Vị trí, số lượng, loại hình công việc: {{nhu_cau}}.',
+    'Lý do tuyển và yêu cầu chuyên môn: {{ly_do}}.',
+    'Ngân sách dự kiến và ngày cần nhận việc: {{ngan_sach}}.',
+    'Đầu mối tuyển dụng và xác nhận phê duyệt: {{xac_nhan}}.',
+  ]),
+  internalTemplate('tam-ung', 'Giấy đề nghị tạm ứng', 'GIẤY ĐỀ NGHỊ TẠM ỨNG', 'Khoản tạm ứng {{ma_khoan}}', [
+    'Người nhận: {{ho_ten}}. Bộ phận: {{phong_ban}}.',
+    'Số tiền bằng số và bằng chữ: {{so_tien}}.',
+    'Mục đích sử dụng và chứng từ kèm theo: {{muc_dich}}.',
+    'Hạn hoàn ứng và phương thức thanh toán: {{han_hoan_ung}}.',
+  ]),
+  internalTemplate('kiem-ke', 'Biên bản kiểm kê tài sản', 'BIÊN BẢN KIỂM KÊ', 'Kiểm kê tại {{dia_diem}}', [
+    'Thành phần kiểm kê: {{thanh_phan}}. Thời điểm: {{thoi_diem}}.',
+    'Danh mục, số lượng theo sổ và số lượng thực tế: {{danh_muc}}.',
+    'Chênh lệch, tình trạng và xử lý kiến nghị: {{kien_nghi}}.',
+    'Xác nhận của người quản lý tài sản và tổ kiểm kê: {{xac_nhan}}.',
+  ]),
+  internalTemplate('luan-chuyen-ho-so', 'Phiếu chuyển hồ sơ', 'PHIẾU CHUYỂN HỒ SƠ', 'Hồ sơ {{ma_ho_so}}', [
+    'Đơn vị giao: {{don_vi_giao}}. Đơn vị nhận: {{don_vi_nhan}}.',
+    'Danh sách tài liệu, số bản và tình trạng hồ sơ: {{danh_sach}}.',
+    'Việc cần xử lý, thời hạn và cách trả kết quả: {{yeu_cau}}.',
+    'Thời điểm nhận và xác nhận người tiếp nhận: {{xac_nhan}}.',
+  ]),
 ];
 
 export interface FormatCheckIssue {
@@ -215,7 +252,7 @@ export function checkDecree30Compliance(doc: {
   const { top, bottom, left, right } = doc.marginsMm;
 
   if (top >= 20 && top <= 25 && bottom >= 20 && bottom <= 25 && left >= 30 && left <= 35 && right >= 15 && right <= 20) {
-    issues.push({ rule: 'Lề trang A4', severity: 'ok', message: 'Đạt chuẩn Nghị định 30/2020/NĐ-CP (20-25 / 20-25 / 30-35 / 15-20 mm).' });
+    issues.push({ rule: 'Lề trang A4', severity: 'ok', message: 'Đạt chuẩn Nghị định 30/2020/NĐ-CP (20-25/20-25/30-35/15-20 mm).' });
   } else {
     issues.push({ rule: 'Lề trang A4', severity: 'error', message: `Lề hiện tại (${top}/${bottom}/${left}/${right} mm) chưa đạt chuẩn NĐ 30.` });
   }

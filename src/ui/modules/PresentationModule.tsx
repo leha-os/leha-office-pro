@@ -18,7 +18,7 @@ const INITIAL_SLIDES: DeckSlide[] = [
     id: 's1',
     title: 'Báo cáo quản trị tài chính Quý 4/2026',
     subtitle: 'Tổng hợp kết quả kinh doanh, thuế và nhân sự',
-    bullets: ['Doanh thu thuần và biên lợi nhuận gộp theo mảng hoạt động', 'Tình hình khấu trừ và nghĩa vụ thuế GTGT / TNDN', 'Kế hoạch chi phí nhân sự và ngân sách năm 2027'],
+    bullets: ['Doanh thu thuần và biên lợi nhuận gộp theo mảng hoạt động', 'Tình hình khấu trừ và nghĩa vụ thuế GTGT/TNDN', 'Kế hoạch chi phí nhân sự và ngân sách năm 2027'],
     notes: 'Giới thiệu phạm vi số liệu và nhấn mạnh các thay đổi chính sách năm 2027.',
     kpis: [
       { label: 'Kỳ báo cáo', value: 'Q4/2026' },
@@ -30,17 +30,17 @@ const INITIAL_SLIDES: DeckSlide[] = [
     id: 's2',
     title: 'Trọng tâm tuân thủ Thuế & Hóa đơn',
     subtitle: 'Rà soát trước kỳ quyết toán năm',
-    bullets: ['Kiểm tra điều kiện khấu trừ thanh toán không dùng tiền mặt', 'Loại trừ hóa đơn bị thay thế / bị hủy khỏi bảng kê', 'Đối chiếu chỉ tiêu [43] chuyển kỳ sang [22]'],
+    bullets: ['Kiểm tra điều kiện khấu trừ thanh toán không dùng tiền mặt', 'Loại trừ hóa đơn bị thay thế/bị hủy khỏi bảng kê', 'Đối chiếu chỉ tiêu [43] chuyển kỳ sang [22]'],
     notes: 'Cần xác nhận từ kế toán trưởng trước khi ký nộp tờ khai chính thức.',
   },
 ];
 
-export function PresentationModule() {
+export function PresentationModule({ action }: { action?: string } = {}) {
   const company = useAppStore((s) => s.activeCompanyId);
-  return <DeckEditor key={company} storageKey={`leha-deck-${company}`} />;
+  return <DeckEditor key={company} storageKey={`leha-deck-${company}`} action={action} />;
 }
 
-function DeckEditor({ storageKey }: { storageKey: string }) {
+function DeckEditor({ storageKey, action }: { storageKey: string; action?: string }) {
   const showToast = useAppStore((s) => s.showToast);
   const [saved] = useState(() => {
     try {
@@ -55,6 +55,7 @@ function DeckEditor({ storageKey }: { storageKey: string }) {
   const [templateIdx, setTemplateIdx] = useState(0);
   const [activeIdx, setActiveIdx] = useState(0);
   const [presenting, setPresenting] = useState(false);
+  useEffect(() => { if (action === 'present') setPresenting(true); }, [action]);
   const [elapsedSec, setElapsedSec] = useState(0);
 
   const theme = THEMES.find((t) => t.id === themeId) ?? THEMES[0];
@@ -133,7 +134,7 @@ function DeckEditor({ storageKey }: { storageKey: string }) {
 
       <div className="form-row" style={{ padding: '8px 12px', margin: 0 }}>
         <div className="field"><label htmlFor="deck-template">Thư viện mẫu trình chiếu</label>
-          <select id="deck-template" value={templateIdx} onChange={(e) => setTemplateIdx(Number(e.target.value))}>
+          <select data-launch-target="templates" id="deck-template" value={templateIdx} onChange={(e) => setTemplateIdx(Number(e.target.value))}>
             {DECK_TEMPLATES.map((item, i) => <option key={item.name} value={i}>{item.name} · {item.slides.length} slide</option>)}
           </select>
         </div>
@@ -235,7 +236,7 @@ function DeckEditor({ storageKey }: { storageKey: string }) {
         <div style={{ position: 'fixed', inset: 0, background: theme.bg, color: theme.text, zIndex: 1000, display: 'flex', flexDirection: 'column', padding: 36 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
             <span style={{ opacity: 0.7, fontSize: 13 }}>
-              Slide {activeIdx + 1} / {slides.length} · Thời gian: {Math.floor(elapsedSec / 60)}:{String(elapsedSec % 60).padStart(2, '0')}
+              Slide {activeIdx + 1}/{slides.length} · Thời gian: {Math.floor(elapsedSec / 60)}:{String(elapsedSec % 60).padStart(2, '0')}
             </span>
             <div style={{ display: 'flex', gap: 8 }}>
               <button type="button" className="tool-btn bordered" disabled={activeIdx === 0} onClick={() => setActiveIdx((i) => i - 1)}>Trước</button>

@@ -287,16 +287,16 @@ function persistSnapshot(state: AppState): void {
 }
 
 export const useAppStore = create<AppState>((set, get) => ({
-  showSplash: true,
+  showSplash: false,
   theme: persisted.theme ?? 'light',
   sidebarCollapsed: false,
   commandPaletteOpen: false,
   aboutOpen: false,
   splitView: false,
   secondaryModule: 'tax',
-  activeTabId: 'tab-spreadsheet',
+  activeTabId: 'tab-home',
   tabs: [
-    { id: 'tab-home', module: 'home', title: 'Tổng quan' },
+    { id: 'tab-home', module: 'home', title: 'Ứng dụng' },
     { id: 'tab-spreadsheet', module: 'spreadsheet', title: starterWb.title },
   ],
   pinnedTools: persisted.pinnedTools ?? ['spreadsheet', 'accounting', 'tax', 'hr', 'pdf'],
@@ -483,7 +483,7 @@ export const useAppStore = create<AppState>((set, get) => ({
     if (!sheet) return;
     const existing = sheet.cells[address] ?? { raw: '' };
     if (sheet.protected && existing.locked && patch.raw !== undefined) {
-      state.showToast(`Ô ${address} đang được khóa công thức / bảo vệ.`);
+      state.showToast(`Ô ${address} đang được khóa công thức/bảo vệ.`);
       return;
     }
     const updatedWb: WorkbookData = {

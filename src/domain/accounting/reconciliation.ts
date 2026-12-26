@@ -77,7 +77,7 @@ export function reconcileTransactions(
         matchType: 'exact',
         amountDiff: roundMoney(left.amount - exact.amount, 0),
         dayDiff: diffDays(left.date, exact.date),
-        reason: 'Khớp chính xác số tiền và mã chứng từ / MST / mô tả',
+        reason: 'Khớp chính xác số tiền và mã chứng từ/MST/mô tả',
       });
     }
   }

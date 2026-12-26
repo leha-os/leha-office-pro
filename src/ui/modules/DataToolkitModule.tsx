@@ -1,5 +1,5 @@
 // Copyright (c) 2026 Le Ha. SPDX-License-Identifier: Apache-2.0
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Download, Hash, QrCode, RefreshCw } from 'lucide-react';
 import {
   parseCsvToRecords,
@@ -26,9 +26,13 @@ import { useAppStore } from '@application/appStore';
 
 type DataTab = 'encoding' | 'convert' | 'qr' | 'hash' | 'rename';
 
-export function DataToolkitModule() {
+export function DataToolkitModule({ action }: { action?: string } = {}) {
   const showToast = useAppStore((s) => s.showToast);
   const [tab, setTab] = useState<DataTab>('encoding');
+  useEffect(() => {
+    const target = (['encoding', 'convert', 'qr', 'hash', 'rename'] as const).find((item) => item === action);
+    if (target) setTab(target);
+  }, [action]);
 
   // Encoding state
   const [encInput, setEncInput] = useState('Cộng hòa xã hội chủ nghĩa Việt Nam — Độc lập, Tự do, Hạnh phúc');
@@ -106,7 +110,7 @@ export function DataToolkitModule() {
       </div>
 
       <div className="subtabs">
-        <button type="button" className={`subtab ${tab === 'encoding' ? 'active' : ''}`} onClick={() => setTab('encoding')}>Unicode / VNI / TCVN3</button>
+        <button type="button" className={`subtab ${tab === 'encoding' ? 'active' : ''}`} onClick={() => setTab('encoding')}>Unicode/VNI/TCVN3</button>
         <button type="button" className={`subtab ${tab === 'convert' ? 'active' : ''}`} onClick={() => setTab('convert')}>Chuyển đổi & Tách</button>
         <button type="button" className={`subtab ${tab === 'qr' ? 'active' : ''}`} onClick={() => setTab('qr')}>Mã QR</button>
         <button type="button" className={`subtab ${tab === 'hash' ? 'active' : ''}`} onClick={() => setTab('hash')}>SHA-256 & Tìm trùng</button>
@@ -160,7 +164,7 @@ export function DataToolkitModule() {
         {tab === 'qr' && (
           <div className="card" style={{ maxWidth: 520 }}>
             <div className="field" style={{ marginBottom: 8 }}>
-              <label>Nội dung / URL / Mã tham chiếu QR</label>
+              <label>Nội dung/URL/Mã tham chiếu QR</label>
               <input value={qrText} onChange={(e) => setQrText(e.target.value)} />
             </div>
             <div style={{ display: 'flex', gap: 6, marginBottom: 12 }}>
@@ -219,7 +223,7 @@ export function DataToolkitModule() {
             </div>
             <div style={{ marginTop: 8 }}>
               <button type="button" className="tool-btn bordered" onClick={() => downloadText(JSON.stringify(renamePreview, null, 2), 'rename-manifest.json', 'application/json')}>
-                <Download size={13} /> Xuất bảng ánh xạ JSON (an toàn / hoàn tác)
+                <Download size={13} /> Xuất bảng ánh xạ JSON (an toàn/hoàn tác)
               </button>
             </div>
           </div>

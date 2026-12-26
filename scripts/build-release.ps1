@@ -1,7 +1,9 @@
 # Copyright (c) 2026 Le Ha. SPDX-License-Identifier: Apache-2.0
 # One-command repeatable release builder for LEHA Office Pro (Windows x64)
 param(
-    [switch]$SkipInstaller
+    [switch]$SkipInstaller,
+    [string]$SigningThumbprint = $env:LEHA_SIGNING_THUMBPRINT,
+    [string]$SigningCommand = $env:LEHA_SIGNING_COMMAND
 )
 
 $ErrorActionPreference = "Stop"
@@ -54,13 +56,54 @@ if ($SkipInstaller) {
     cargo build --release --manifest-path (Join-Path $ManifestDir "Cargo.toml")
     if ($LASTEXITCODE -ne 0) { throw "cargo release build failed" }
 } else {
-    npx tauri build --bundles nsis
+    if ($SigningThumbprint -and $SigningCommand) { throw "Select one signing method." }
+    $BuildArgs = @("tauri", "build", "--bundles", "nsis")
+    $Signing = $null
+    if ($SigningThumbprint) {
+        $Thumbprint = $SigningThumbprint.Replace(' ', '')
+        if ($Thumbprint -notmatch '^[A-Fa-f0-9]{40}$') { throw "Invalid certificate thumbprint." }
+        $Certificate = Get-Item "Cert:\CurrentUser\My\$Thumbprint"
+        if (!$Certificate.HasPrivateKey -or $Certificate.NotAfter -le (Get-Date)) { throw "Signing certificate unavailable or expired." }
+        $Signing = @{ certificateThumbprint = $Thumbprint; digestAlgorithm = "sha256"; timestampUrl = "http://timestamp.digicert.com"; tsp = $true }
+    } elseif ($SigningCommand) {
+        if (!$SigningCommand.Contains('%1')) { throw "Signing command must contain the Tauri file placeholder %1." }
+        $Signing = @{ signCommand = $SigningCommand }
+    }
+    if ($Signing) {
+        $ConfigFile = Join-Path $OutDir ("sign-config-" + [guid]::NewGuid() + ".json")
+        try {
+            @{ bundle = @{ windows = $Signing } } | ConvertTo-Json -Depth 6 -Compress |
+                Set-Content -LiteralPath $ConfigFile -Encoding utf8
+            & npm exec -- tauri build --bundles nsis --config $ConfigFile
+            if ($LASTEXITCODE -ne 0) { throw "Tauri signed NSIS build failed." }
+        } finally {
+            Remove-Item -LiteralPath $ConfigFile -Force -ErrorAction SilentlyContinue
+        }
+    } else {
+        & npx @BuildArgs
+    }
     if ($LASTEXITCODE -ne 0) { throw "Tauri NSIS build failed" }
 }
 
 Write-Host "==> [6/6] Packaging release artifacts & SHA256SUMS.txt"
 $ExePath = Join-Path $Root "src-tauri\target\release\leha-office-pro.exe"
 if (!(Test-Path -LiteralPath $ExePath)) { throw "Release executable not found." }
+$Setup = $null
+if (!$SkipInstaller) {
+    $NsisDir = Join-Path $Root "src-tauri\target\release\bundle\nsis"
+    $Setup = Get-ChildItem $NsisDir -Filter "*_${Version}_x64-setup.exe" | Select-Object -First 1
+    if (!$Setup) { throw "NSIS installer for version $Version not found." }
+}
+$SigningStatus = "unsigned"
+if (!$SkipInstaller -and ($SigningThumbprint -or $SigningCommand)) {
+    foreach ($Binary in @($ExePath, $Setup.FullName)) {
+        $Signature = Get-AuthenticodeSignature -LiteralPath $Binary
+        if ($Signature.Status -ne 'Valid' -or !$Signature.TimeStamperCertificate) {
+            throw "Expected a trusted timestamped Authenticode signature on $Binary."
+        }
+    }
+    $SigningStatus = "signed"
+}
 if (Test-Path $ExePath) {
     $Stage = Join-Path $OutDir ("portable-" + [guid]::NewGuid())
     New-Item -ItemType Directory -Path $Stage | Out-Null
@@ -76,21 +119,18 @@ if (Test-Path $ExePath) {
     Remove-Item -LiteralPath $ResolvedStage -Recurse -Force
 }
 
-$NsisDir = Join-Path $Root "src-tauri\target\release\bundle\nsis"
-if (!$SkipInstaller) {
-    $Setup = Get-ChildItem $NsisDir -Filter "*_${Version}_x64-setup.exe" | Select-Object -First 1
-    if (!$Setup) { throw "NSIS installer for version $Version not found." }
+if ($Setup) {
     Copy-Item $Setup.FullName (Join-Path $OutDir "LEHA-Office-Pro-$Version-setup.exe")
 }
 
 node --experimental-strip-types scripts/export-rule-pack.mjs (Join-Path $OutDir "leha-rules.json")
 if ($LASTEXITCODE -ne 0) { throw "Rule pack export failed" }
 
-$Sums = Get-ChildItem $OutDir -File | Sort-Object Name | ForEach-Object {
+$Sums = Get-ChildItem $OutDir -File | Where-Object Name -ne 'SHA256SUMS.txt' | Sort-Object Name | ForEach-Object {
     $Hash = (Get-FileHash -Path $_.FullName -Algorithm SHA256).Hash.ToLower()
     "$Hash  $($_.Name)"
 }
 $Sums | Set-Content -Path (Join-Path $OutDir "SHA256SUMS.txt") -Encoding ascii
 
-Write-Host "Release complete in $OutDir (status: UNSIGNED):"
+Write-Host "Release complete in $OutDir (status: $SigningStatus):"
 Get-ChildItem $OutDir -File | Select-Object Name, Length

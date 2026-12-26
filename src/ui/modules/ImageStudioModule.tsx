@@ -4,7 +4,14 @@ import { Upload, Download, Eraser, Sun } from 'lucide-react';
 import { downloadBlob, imagesToPdf } from '@infrastructure/fileAdapters';
 import { useAppStore } from '@application/appStore';
 
-export function ImageStudioModule() {
+import { ImageBatchTool } from './ImageBatchTool';
+
+export function ImageStudioModule({ action }: { action?: string } = {}) {
+  return <><div className="module-page" hidden={action === 'batch'}><ImageEditor action={action} /></div>
+    {action === 'batch' && <ImageBatchTool />}</>;
+}
+
+function ImageEditor({ action }: { action?: string }) {
   const showToast = useAppStore((s) => s.showToast);
   const fileRef = useRef<HTMLInputElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -17,6 +24,12 @@ export function ImageStudioModule() {
   const [whitenScan, setWhitenScan] = useState(false);
   const [contrast, setContrast] = useState(1.0);
   const [maxWidth, setMaxWidth] = useState(1600);
+  useEffect(() => {
+    if (action === 'background' || action === 'whiten' || action === 'adjust') {
+      setRemoveBg(action === 'background');
+      setWhitenScan(action === 'whiten');
+    }
+  }, [action]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -105,12 +118,12 @@ export function ImageStudioModule() {
       <div className="module-header">
         <div>
           <h1 className="module-title">Ảnh & Scan Studio (Offline)</h1>
-          <p className="module-subtitle">Tách nền chữ ký / con dấu sang PNG trong suốt · Làm trắng nền tài liệu chụp · Xóa metadata nhạy cảm</p>
+          <p className="module-subtitle">Tách nền chữ ký/con dấu sang PNG trong suốt · Làm trắng nền tài liệu chụp · Xóa metadata nhạy cảm</p>
         </div>
         <div style={{ display: 'flex', gap: 6 }}>
           <input ref={fileRef} type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) handleLoad(f); e.target.value = ''; }} />
           <button type="button" className="tool-btn primary" onClick={() => fileRef.current?.click()}><Upload size={13} /> Chọn ảnh</button>
-          <button type="button" className="tool-btn bordered" disabled={!imgObj} onClick={handleExportPng}><Download size={13} /> Xuất PNG sạch</button>
+          <button data-launch-target="export" type="button" className="tool-btn bordered" disabled={!imgObj} onClick={handleExportPng}><Download size={13} /> Xuất PNG sạch</button>
           <button type="button" className="tool-btn bordered" disabled={!imgObj} onClick={() => void handleExportPdf()}>Xuất PDF</button>
         </div>
       </div>
@@ -134,7 +147,7 @@ export function ImageStudioModule() {
             </div>
             <label style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 8, fontSize: 12.5 }}>
               <input type="checkbox" checked={removeBg} onChange={(e) => setRemoveBg(e.target.checked)} />
-              <Eraser size={14} /> Tách nền trắng (chữ ký / con dấu → PNG trong suốt)
+              <Eraser size={14} /> Tách nền trắng (chữ ký/con dấu → PNG trong suốt)
             </label>
             {removeBg && (
               <div className="field" style={{ marginBottom: 10 }}>

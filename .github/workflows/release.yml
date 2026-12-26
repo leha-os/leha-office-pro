@@ -29,6 +29,44 @@ jobs:
         shell: pwsh
         run: ./scripts/build-release.ps1
 
+      - name: Test Windows file associations
+        shell: pwsh
+        run: |
+          $artifact = Get-ChildItem "dist-release/$env:GITHUB_REF_NAME/*-setup.exe" | Select-Object -First 1
+          $before = @{}
+          $types = @{ docx = 'Word'; xlsx = 'Excel'; xls = 'Excel'; csv = 'Excel'; pdf = 'PDF' }
+          foreach ($extension in $types.Keys) {
+            $key = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\.$extension\UserChoice"
+            $before[$extension] = (Get-ItemProperty $key -ErrorAction SilentlyContinue).ProgId
+          }
+          $process = Start-Process -FilePath $artifact.FullName -ArgumentList '/S' -WindowStyle Hidden -PassThru -Wait
+          if ($process.ExitCode -ne 0) { throw "Setup exited with code $($process.ExitCode)." }
+          $registration = (Get-ItemProperty 'HKLM:\SOFTWARE\RegisteredApplications').'LEHA Office Pro'
+          if (!$registration) { throw 'LEHA was not registered in Default apps.' }
+          $mappings = Get-ItemProperty "HKLM:\$registration\FileAssociations"
+          foreach ($extension in $types.Keys) {
+            $expected = "LEHA.OfficePro.$($types[$extension])"
+            if ($mappings.".$extension" -ne $expected) { throw "Missing $extension association." }
+            $openWith = Get-Item "HKLM:\Software\Classes\.$extension\OpenWithProgids"
+            if ($openWith.GetValueNames() -notcontains $expected) { throw "Missing $extension Open with entry." }
+            $command = (Get-Item "HKLM:\Software\Classes\$expected\shell\open\command").GetValue('')
+            if ($command -notmatch '^"(.+)" "%1"$' -or !(Test-Path -LiteralPath $Matches[1])) { throw "Invalid open command for $extension." }
+            $key = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\.$extension\UserChoice"
+            if ((Get-ItemProperty $key -ErrorAction SilentlyContinue).ProgId -ne $before[$extension]) { throw "User default changed for $extension." }
+          }
+
+      - name: Verify Authenticode status
+        id: signatures
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem "dist-release/$env:GITHUB_REF_NAME/*-setup.exe" | Select-Object -First 1
+          $signed = $true
+          foreach ($binary in @($setup.FullName, 'src-tauri/target/release/leha-office-pro.exe')) {
+            $signature = Get-AuthenticodeSignature -LiteralPath $binary
+            $signed = $signed -and $signature.Status -eq 'Valid' -and $null -ne $signature.TimeStamperCertificate
+          }
+          "draft=$((!$signed).ToString().ToLowerInvariant())" >> $env:GITHUB_OUTPUT
+
       - name: Extract release notes from CHANGELOG
         shell: bash
         run: |
@@ -36,11 +74,14 @@ jobs:
           VER="${TAG#v}"
           awk "/^## \[${VER}\]/{flag=1; next} /^## \[/{flag=0} flag" CHANGELOG.md > release-notes.md
           echo "" >> release-notes.md
-          echo "Binary signing status: **unsigned**." >> release-notes.md
+          if [ "${{ steps.signatures.outputs.draft }}" = "true" ]; then
+            echo "Unsigned Windows binaries for review. Publish only after trusted signing." >> release-notes.md
+          fi
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
+          draft: ${{ steps.signatures.outputs.draft == 'true' }}
           body_path: release-notes.md
           fail_on_unmatched_files: true
           files: |

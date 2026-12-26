@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Le Ha. SPDX-License-Identifier: Apache-2.0
 
 export const APP_NAME = 'LEHA Office Pro';
-export const APP_VERSION = '0.4.0';
+export const APP_VERSION = '0.5.0';
 export const COPYRIGHT_YEAR = 2026;
 export const COPYRIGHT_LINE = `Copyright © ${COPYRIGHT_YEAR} Le Ha. All rights reserved.`;
 export const ABOUT_SUMMARY = `${APP_NAME} · Version ${APP_VERSION} · Copyright © ${COPYRIGHT_YEAR} Le Ha.`;

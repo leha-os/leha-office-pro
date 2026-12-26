@@ -2,15 +2,19 @@
 pub mod commands;
 pub mod domain;
 pub mod infrastructure;
+mod explorer;
 mod ocr;
 mod pdf_engine;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        .manage(explorer::ExplorerLaunch::from_args())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_fs::init())
         .invoke_handler(tauri::generate_handler![
+            explorer::explorer_file_info,
+            explorer::read_explorer_file,
             commands::get_system_info,
             commands::compute_sha256_bytes,
             commands::compute_sha256_file,

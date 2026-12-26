@@ -430,7 +430,7 @@ export async function rotateAndWatermarkPdf(
       });
     }
     if (options.addPageNumbers) {
-      page.drawText(`${idx + 1} / ${pages.length}`, {
+      page.drawText(`${idx + 1}/${pages.length}`, {
         x: width - 64,
         y: 22,
         size: 10,

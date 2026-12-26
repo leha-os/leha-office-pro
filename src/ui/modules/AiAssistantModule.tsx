@@ -41,7 +41,7 @@ export function AiAssistantModule() {
       <div className="module-scroll">
         <div className="grid-2" style={{ alignItems: 'start' }}>
           <div className="card">
-            <h2 className="card-title">Hỏi đáp trên dữ liệu đang mở</h2>
+            <h2 data-launch-target="ask" className="card-title">Hỏi đáp trên dữ liệu đang mở</h2>
             <div style={{ display: 'flex', gap: 6, marginBottom: 10 }}>
               <input
                 style={{ flex: 1, padding: '6px 10px', border: '1px solid var(--border-strong)', borderRadius: 4, background: 'var(--bg-surface)' }}
@@ -72,10 +72,10 @@ export function AiAssistantModule() {
           </div>
 
           <div className="card">
-            <h2 className="card-title">Cấu hình AI nâng cao (Tùy chọn)</h2>
+            <h2 data-launch-target="settings" className="card-title">Cấu hình AI nâng cao (Tùy chọn)</h2>
             <label style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 12, marginBottom: 10 }}>
               <input type="checkbox" checked={aiSettings.externalEnabled} onChange={(e) => setAiSettings({ externalEnabled: e.target.checked })} />
-              Cho phép cấu hình endpoint AI riêng (Ollama nội bộ / API cá nhân)
+              Cho phép cấu hình endpoint AI riêng (Ollama nội bộ/API cá nhân)
             </label>
             <div style={{ fontSize: 11.5, color: 'var(--warning)', display: 'flex', gap: 6, marginBottom: 10 }}>
               <AlertTriangle size={14} style={{ flexShrink: 0, marginTop: 1 }} />

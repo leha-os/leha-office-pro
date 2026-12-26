@@ -1,5 +1,5 @@
 // Copyright (c) 2026 Le Ha. SPDX-License-Identifier: Apache-2.0
-import { lazy, Suspense, useRef, useState } from 'react';
+import { useEffect, lazy, Suspense, useRef, useState } from 'react';
 import { FileDown, Upload, CheckCircle2, AlertTriangle, Printer, Layers } from 'lucide-react';
 import {
   applyMailMerge,
@@ -22,7 +22,7 @@ import { findTextMatches, literalSearch } from '@domain/shared/textSearch';
 
 const DocumentCompare = lazy(() => import('./ScanReviewModule').then((module) => ({ default: module.CompareTwoFiles })));
 
-export function DocumentModule() {
+export function DocumentModule({ action, launchFile }: { action?: string; launchFile?: File } = {}) {
   const companies = useAppStore((s) => s.companies);
   const activeCompanyId = useAppStore((s) => s.activeCompanyId);
   const workbook = useAppStore((s) => s.workbook);
@@ -49,6 +49,9 @@ export function DocumentModule() {
   const [marginsMm, setMarginsMm] = useState(initialTpl.marginsMm);
   const [mergeRecords, setMergeRecords] = useState<Record<string, string>[]>([]);
   const [compareOpen, setCompareOpen] = useState(false);
+  useEffect(() => {
+    if (action) setCompareOpen(action === 'compare');
+  }, [action]);
   const [search, setSearch] = useState('');
   const [replacement, setReplacement] = useState('');
   const [matchCase, setMatchCase] = useState(false);
@@ -104,6 +107,10 @@ export function DocumentModule() {
   });
   const lintWarnings = lintVietnameseText(`${subject}\n${bodyText}`);
   const mergeFields = extractMergeFields(`${docNumber}\n${subject}\n${bodyText}\n${signerName}`);
+
+  useEffect(() => {
+    if (launchFile) void handleOpenDocx(launchFile);
+  }, [launchFile]);
 
   async function handleOpenDocx(file: File) {
     try {
@@ -185,7 +192,7 @@ export function DocumentModule() {
           <button type="button" className="tool-btn bordered" onClick={() => fileRef.current?.click()}><Upload size={14} /> Mở DOCX/TXT</button>
           <button type="button" className={`tool-btn bordered ${compareOpen ? 'active' : ''}`} onClick={() => setCompareOpen((open) => !open)}>So sánh tệp</button>
           <button type="button" className="tool-btn bordered" onClick={() => downloadText(bodyText, 'Noi-dung.txt')}>Xuất TXT</button>
-          <button type="button" className="tool-btn bordered" onClick={() => window.print()}><Printer size={14} /> In / PDF</button>
+          <button type="button" className="tool-btn bordered" onClick={() => window.print()}><Printer size={14} /> In/PDF</button>
           <button type="button" className="tool-btn primary" onClick={() => void handleExportDocx()}><FileDown size={14} /> Xuất DOCX</button>
         </div>
       </div>
@@ -196,13 +203,13 @@ export function DocumentModule() {
           {/* Editor */}
           <div className="card no-print">
             <div className="field" style={{ marginBottom: 10 }}>
-              <label>Mẫu văn bản doanh nghiệp (Nghị định 30/2020/NĐ-CP)</label>
+              <label data-launch-target="templates">Mẫu văn bản doanh nghiệp (Nghị định 30/2020/NĐ-CP)</label>
               <select value={selectedTplId} onChange={(e) => loadTemplate(e.target.value as typeof selectedTplId)}>
                 {DECREE30_TEMPLATES.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}
               </select>
             </div>
             <div className="form-row">
-              <div className="field"><label>Cơ quan / Công ty ban hành</label><input value={issuingOrg} onChange={(e) => setIssuingOrg(e.target.value)} /></div>
+              <div className="field"><label>Cơ quan/Công ty ban hành</label><input value={issuingOrg} onChange={(e) => setIssuingOrg(e.target.value)} /></div>
               <div className="field"><label>Số, ký hiệu</label><input value={docNumber} onChange={(e) => setDocNumber(e.target.value)} /></div>
             </div>
             <div className="form-row">
@@ -217,7 +224,7 @@ export function DocumentModule() {
               <label>Nội dung chính</label>
               <textarea ref={bodyRef} rows={9} value={bodyText} onChange={(e) => { setPreviousBody(undefined); setBodyText(e.target.value); setActiveDocText(e.target.value); }} />
             </div>
-            <details style={{ marginBottom: 10 }}>
+            <details data-launch-target="find" style={{ marginBottom: 10 }}>
               <summary>Tìm và thay thế · {words} từ theo khoảng trắng · {bodyText.length} ký tự</summary>
               <div className="form-row">
                 <label className="field">Từ cần tìm<input value={search} onChange={(e) => setSearch(e.target.value)} /></label>
@@ -244,7 +251,7 @@ export function DocumentModule() {
                 <strong style={{ fontSize: 12 }}>Mail Merge hàng loạt (DOCX → ZIP)</strong>
                 <div style={{ display: 'flex', gap: 6 }}>
                   <button type="button" className="tool-btn bordered" onClick={() => mergeCsvRef.current?.click()}>Nạp CSV</button>
-                  <button type="button" className="tool-btn primary" onClick={() => void handleRunMailMerge()}><Layers size={13} /> Trộn văn bản</button>
+                  <button data-launch-target="merge" type="button" className="tool-btn primary" onClick={() => void handleRunMailMerge()}><Layers size={13} /> Trộn văn bản</button>
                 </div>
               </div>
               <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>

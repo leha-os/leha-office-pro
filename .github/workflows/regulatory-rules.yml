@@ -3,6 +3,12 @@ name: Publish regulatory rules
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/regulatory-rules.yml'
+      - 'scripts/export-rule-pack.mjs'
+      - 'src/domain/rules/**'
 
 permissions:
   contents: write

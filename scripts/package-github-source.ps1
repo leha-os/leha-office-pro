@@ -9,7 +9,7 @@ $Archive = Join-Path $Output "LEHA-Office-Pro-$Version-github-source.zip"
 $Items = @(
     '.github', '.gitignore', 'assets', 'docs', 'public', 'scripts', 'src',
     'src-tauri/icons', 'src-tauri/src', 'src-tauri/capabilities', 'src-tauri/build.rs',
-    'src-tauri/Cargo.lock', 'src-tauri/Cargo.toml', 'src-tauri/tauri.conf.json',
+    'src-tauri/Cargo.lock', 'src-tauri/Cargo.toml', 'src-tauri/tauri.conf.json', 'src-tauri/installer-hooks.nsh',
     'CHANGELOG.md', 'LICENSE', 'NOTICE', 'README.md', 'THIRD_PARTY_NOTICES.md',
     'index.html', 'package-lock.json', 'package.json', 'tsconfig.json', 'vite.config.ts'
 )

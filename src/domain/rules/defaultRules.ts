@@ -417,9 +417,9 @@ export const DEFAULT_REGULATORY_BUNDLE: RegulatoryRuleBundle = {
     {
       id: 'cmp-reg-wage',
       domain: 'LABOR_SI',
-      topic: 'Lương tối thiểu vùng (I / II / III / IV)',
-      oldRule: '4.960.000 / 4.410.000 / 3.860.000 / 3.450.000 đ/tháng',
-      newRule: '5.310.000 / 4.730.000 / 4.140.000 / 3.700.000 đ/tháng',
+      topic: 'Lương tối thiểu vùng (I/II/III/IV)',
+      oldRule: '4.960.000/4.410.000/3.860.000/3.450.000 đ/tháng',
+      newRule: '5.310.000/4.730.000/4.140.000/3.700.000 đ/tháng',
       effectiveFrom: '2026-01-01',
       impactNote: 'Tác động đồng thời mức sàn đóng BHXH và trần đóng BHTN (20 lần lương tối thiểu vùng).',
       legalBasis: 'Quy định lương tối thiểu vùng 2026',

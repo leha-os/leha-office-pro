@@ -25,7 +25,7 @@ describe('two-file comparison', () => {
     const right = await document('B.docx', ['Báo cáo', 'Ghi chú mới', 'Số liệu cuối kỳ', 'Đã duyệt']);
     const result = await compareFiles(left, right);
     expect(result.kind).toBe('word');
-    expect(result.differences).toEqual([{ place: 'Đoạn – / 2', before: '', after: 'Ghi chú mới' }]);
+    expect(result.differences).toEqual([{ place: 'Đoạn –/2', before: '', after: 'Ghi chú mới' }]);
   });
 
   it('compares workbook values, stored formulas, and missing sheets', async () => {

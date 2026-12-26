@@ -98,8 +98,7 @@ export function bookletOrder(count: number): Array<number | null> {
   return pages.map((page) => page !== null && page < count ? page : null);
 }
 
-async function drawFittedPdf(target: PDFPage, source: PDFPage, box: Rect, opacity = 1, cached?: PDFEmbeddedPage) {
-  const crop = source.getCropBox();
+async function drawFittedPdf(target: PDFPage, source: PDFPage, box: Rect, opacity = 1, cached?: PDFEmbeddedPage, crop = source.getCropBox()) {
   const bounds = { left: crop.x, bottom: crop.y, right: crop.x + crop.width, top: crop.y + crop.height };
   const page = cached ?? await target.doc.embedPage(source, bounds);
   const angle = rotation(source);
@@ -113,6 +112,31 @@ async function drawFittedPdf(target: PDFPage, source: PDFPage, box: Rect, opacit
   const offsetY = angle === 180 ? page.height * scale : angle === 90 ? page.width * scale : 0;
   target.drawPage(page, { x: x + offsetX, y: y + offsetY, xScale: scale, yScale: scale, rotate: degrees(-angle), opacity });
   return page;
+}
+
+export async function splitPdfSpreads(bytes: ArrayBuffer, sequence: string) {
+  const doc = await PDFDocument.load(bytes);
+  const selected = new Set(parsePageSequence(sequence, doc.getPageCount()));
+  const out = await PDFDocument.create();
+  for (const [index, source] of doc.getPages().entries()) {
+    if (!selected.has(index)) {
+      out.addPage((await out.copyPages(doc, [index]))[0]);
+      continue;
+    }
+    const box = source.getCropBox();
+    const angle = rotation(source);
+    const sideways = angle === 90 || angle === 270;
+    const reverse = angle === 180 || angle === 270;
+    for (const side of reverse ? [1, 0] : [0, 1]) {
+      const crop = sideways ? { ...box, y: box.y + side * box.height / 2, height: box.height / 2 }
+        : { ...box, x: box.x + side * box.width / 2, width: box.width / 2 };
+      const width = sideways ? crop.height : crop.width;
+      const height = sideways ? crop.width : crop.height;
+      const page = out.addPage([width, height]);
+      if (source.node.Contents()) await drawFittedPdf(page, source, { x: 0, y: 0, width, height }, 1, undefined, crop);
+    }
+  }
+  return out.save();
 }
 
 export async function imposePdf(bytes: ArrayBuffer, mode: LayoutMode, paper: keyof typeof PAPER, landscape: boolean, border: boolean) {

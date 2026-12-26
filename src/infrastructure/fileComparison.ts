@@ -32,7 +32,7 @@ function compareLines(a: string, b: string, record: (difference: Difference) => 
     for (let i = 0; i < Math.max(left.length, right.length); i++) {
       const before = left[i] ?? '';
       const after = right[i] ?? '';
-      if (before !== after) record({ place: `${label} ${i + 1} / ${i + 1}`, before, after });
+      if (before !== after) record({ place: `${label} ${i + 1}/${i + 1}`, before, after });
     }
     return;
   }
@@ -51,7 +51,7 @@ function compareLines(a: string, b: string, record: (difference: Difference) => 
     const added = change.added ? change.value : next?.added ? changes[++part].value : [];
     for (let index = 0; index < Math.max(added.length, removed.length); index++) {
       record({
-        place: `${label} ${index < removed.length ? i + index : '–'} / ${index < added.length ? j + index : '–'}`,
+        place: `${label} ${index < removed.length ? i + index : '–'}/${index < added.length ? j + index : '–'}`,
         before: removed[index] ?? '', after: added[index] ?? '',
       });
     }

@@ -1,5 +1,5 @@
 // Copyright (c) 2026 Le Ha. SPDX-License-Identifier: Apache-2.0
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Download, Upload, Search, Calendar, CheckSquare, FileCode } from 'lucide-react';
 import { useAppStore } from '@application/appStore';
 import { defaultRuleEngine } from '@domain/rules/engine';
@@ -17,7 +17,7 @@ import { useRuleUpdates } from '@application/ruleUpdates';
 
 type TaxTab = 'vat01' | 'cit' | 'records' | 'calendar' | 'library' | 'rules';
 
-export function TaxModule() {
+export function TaxModule({ action }: { action?: string } = {}) {
   const companies = useAppStore((s) => s.companies);
   const activeCompanyId = useAppStore((s) => s.activeCompanyId);
   const invoices = useAppStore((s) => s.invoices);
@@ -28,6 +28,10 @@ export function TaxModule() {
   const activeCompany = companies.find((c) => c.id === activeCompanyId) ?? companies[0];
   const updates = useRuleUpdates();
   const [tab, setTab] = useState<TaxTab>(updates.candidate ? 'rules' : 'vat01');
+  useEffect(() => {
+    const target = (['vat01', 'cit', 'records', 'calendar', 'library', 'rules'] as const).find((item) => item === action);
+    if (target) setTab(target);
+  }, [action]);
 
   // VAT 01 state
   const [periodLabel, setPeriodLabel] = useState('Q4/2026');
@@ -239,7 +243,7 @@ export function TaxModule() {
             <div className="card">
               <div className="form-row">
                 <div className="field">
-                  <label>Tìm kiếm số hiệu / từ khóa</label>
+                  <label>Tìm kiếm số hiệu/từ khóa</label>
                   <div style={{ position: 'relative' }}>
                     <Search size={13} style={{ position: 'absolute', left: 8, top: 8, color: 'var(--text-muted)' }} />
                     <input style={{ paddingLeft: 26, width: '100%' }} value={libQuery} onChange={(e) => setLibQuery(e.target.value)} placeholder="VD: GTGT, 110/2025, Nghị định 30..." />
@@ -364,7 +368,7 @@ export function TaxModule() {
             <div className="grid-3">
               <div className="kpi-card">
                 <div className="kpi-label">Thuế TNCN ({probePit.legalBasis.documentNumber})</div>
-                <div className="kpi-value" style={{ fontSize: 15 }}>{formatVnd(probePit.selfDeductionMonthly, true)} / tháng</div>
+                <div className="kpi-value" style={{ fontSize: 15 }}>{formatVnd(probePit.selfDeductionMonthly, true)}/tháng</div>
                 <div className="kpi-hint">Người phụ thuộc: {formatVnd(probePit.dependentDeductionMonthly, true)} · {probePit.brackets.length} bậc</div>
               </div>
               <div className="kpi-card">

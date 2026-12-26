@@ -1,5 +1,5 @@
 // Copyright (c) 2026 Le Ha. SPDX-License-Identifier: Apache-2.0
-import React, { lazy, Suspense, useMemo, useRef, useState } from 'react';
+import React, { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Bold,
   Italic,
@@ -54,7 +54,7 @@ type RibbonTab = 'home' | 'insert' | 'data' | 'formulas' | 'review' | 'view';
 type SidePanel = 'none' | 'pivot' | 'diff' | 'audit' | 'anomalies' | 'functions' | 'clean' | 'workbench';
 const SpreadsheetCompare = lazy(() => import('./ScanReviewModule').then((module) => ({ default: module.CompareTwoFiles })));
 
-export function SpreadsheetModule() {
+export function SpreadsheetModule({ action, launchFile }: { action?: string; launchFile?: File } = {}) {
   const workbook = useAppStore((s) => s.workbook);
   const computedValues = useAppStore((s) => s.computedValues);
   const formulaIssues = useAppStore((s) => s.formulaIssues);
@@ -79,6 +79,19 @@ export function SpreadsheetModule() {
   const [contextMenu, setContextMenu] = useState<{ x: number; y: number; row: number; col: number } | null>(null);
   const [dragging, setDragging] = useState(false);
   const [fileCompare, setFileCompare] = useState(false);
+  useEffect(() => {
+    if (!action) return;
+    const routes: Record<string, [RibbonTab, SidePanel]> = {
+      edit: ['home', 'none'], templates: ['home', 'none'], find: ['data', 'workbench'], pivot: ['insert', 'pivot'],
+      clean: ['data', 'clean'], audit: ['review', 'audit'], compare: ['review', 'none'],
+    };
+    const route = routes[action];
+    if (route) {
+      setRibbonTab(route[0]);
+      setSidePanel(route[1]);
+      setFileCompare(action === 'compare');
+    }
+  }, [action]);
   const [needle, setNeedle] = useState('');
   const [substitute, setSubstitute] = useState('');
   const [matchCase, setMatchCase] = useState(false);
@@ -187,6 +200,10 @@ export function SpreadsheetModule() {
     }
     return Number.isInteger(val) ? new Intl.NumberFormat('vi-VN').format(val) : String(Math.round(val * 10000) / 10000);
   }
+
+  useEffect(() => {
+    if (launchFile) void handleImportFile(launchFile);
+  }, [launchFile]);
 
   async function handleImportFile(file: File) {
     try {
@@ -322,7 +339,7 @@ export function SpreadsheetModule() {
             </button>
           ))}
           <div style={{ marginLeft: 'auto', display: 'flex', gap: 4, paddingBottom: 2 }}>
-            <select aria-label="Thêm bảng tính từ mẫu" value="" onChange={(e) => {
+            <select data-launch-target="templates" aria-label="Thêm bảng tính từ mẫu" value="" onChange={(e) => {
               if (!e.target.value) return;
               setWorkbook(appendTemplateSheet(workbook, Number(e.target.value)));
               setSelected({ row: 0, col: 0 });
@@ -402,7 +419,7 @@ export function SpreadsheetModule() {
               }}><SearchCheck size={14} /> Tìm, thay và lọc</button>
               <button type="button" className="tool-btn bordered" onClick={() => setFileCompare(true)}><GitCompare size={14} /> So sánh hai tệp</button>
               <button type="button" className={`tool-btn bordered ${sidePanel === 'anomalies' ? 'active' : ''}`} onClick={() => setSidePanel(sidePanel === 'anomalies' ? 'none' : 'anomalies')}>
-                <SearchCheck size={14} /> Tìm trùng / thiếu / sai MST
+                <SearchCheck size={14} /> Tìm trùng/thiếu/sai MST
               </button>
               <button type="button" className={`tool-btn bordered ${sidePanel === 'clean' ? 'active' : ''}`} onClick={() => setSidePanel(sidePanel === 'clean' ? 'none' : 'clean')}>
                 <Sparkles size={14} /> Làm sạch & Chuyển mã VNI/TCVN3
@@ -470,7 +487,7 @@ export function SpreadsheetModule() {
                 <Snowflake size={14} /> {sheet.freezeRow ? 'Bỏ đóng băng dòng đầu' : 'Đóng băng dòng đầu'}
               </button>
               <button type="button" className="tool-btn bordered" onClick={() => window.print()}>
-                <Printer size={14} /> In / Xuất PDF
+                <Printer size={14} /> In/Xuất PDF
               </button>
             </>
           )}
@@ -507,7 +524,7 @@ export function SpreadsheetModule() {
       <div style={{ flex: 1, display: 'flex', minHeight: 0, position: 'relative' }}>
         {dragging && (
           <div style={{ position: 'absolute', inset: 8, border: '2px dashed var(--brand-blue)', borderRadius: 8, background: 'rgba(29,78,216,0.08)', zIndex: 20, display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, color: 'var(--brand-blue)' }}>
-            Thả file XLSX / XLS / ODS / CSV để mở
+            Thả file XLSX/XLS/ODS/CSV để mở
           </div>
         )}
 
@@ -592,7 +609,7 @@ export function SpreadsheetModule() {
                 {sidePanel === 'pivot' && 'Pivot Table & Biểu đồ'}
                 {sidePanel === 'diff' && 'So sánh hai Sheet'}
                 {sidePanel === 'audit' && 'Kiểm toán công thức'}
-                {sidePanel === 'anomalies' && 'Tìm trùng / thiếu / sai định dạng'}
+                {sidePanel === 'anomalies' && 'Tìm trùng/thiếu/sai định dạng'}
                 {sidePanel === 'functions' && `Danh mục ${SUPPORTED_FORMULA_NAMES.length} hàm`}
                 {sidePanel === 'clean' && 'Làm sạch & Chuyển mã'}
                 {sidePanel === 'workbench' && 'Tìm, thay thế và trích dòng'}

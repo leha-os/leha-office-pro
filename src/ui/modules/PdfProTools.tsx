@@ -2,23 +2,23 @@
 import { useEffect, useState } from 'react';
 import { ArrowDown, ArrowUp, Copy, RotateCw, Trash2 } from 'lucide-react';
 import { downloadBlob } from '@infrastructure/fileAdapters';
-import { assemblePdf, cropPdf, flattenPdfFields, imposePdf, overlayPdf, splitPdfIntoZip, type PageEdit, type PAPER } from '@infrastructure/pdfLayout';
+import { assemblePdf, cropPdf, imposePdf, overlayPdf, type PageEdit, type PAPER } from '@infrastructure/pdfLayout';
 import { annotatePdf, selectionBox, type Area, type PdfMark } from '@infrastructure/pdfMarkups';
 import { parsePageSequence } from '@infrastructure/pdfWorkbench';
 
 export type PdfSource = { name: string; bytes: ArrayBuffer; pageCount: number };
-type PdfTool = 'assemble' | 'layout' | 'markup';
+export type AdvancedPdfTool = 'assemble' | 'impose' | 'booklet' | 'crop' | 'overlay' | 'markup' | 'redact';
 type Run = (work: () => Promise<void>) => Promise<void>;
 const outputPdf = (bytes: Uint8Array, name: string) => downloadBlob(new Blob([bytes as BlobPart], { type: 'application/pdf' }), name);
 
-export function PdfProTools({ tool, files, selected, busy, run }: { tool: PdfTool; files: PdfSource[]; selected: number; busy: boolean; run: Run }) {
+export function PdfProTools({ tool, files, selected, busy, run }: { tool: AdvancedPdfTool; files: PdfSource[]; selected: number; busy: boolean; run: Run }) {
   const active = files[selected];
   if (!active) return <div className="card"><p>Nạp PDF để bắt đầu.</p></div>;
   return tool === 'assemble'
     ? <PdfPageEditor key={selected} files={files} selected={selected} busy={busy} run={run} />
-    : tool === 'layout'
-      ? <PdfLayoutTools key={selected} file={active} busy={busy} run={run} />
-      : <PdfVisualEditor key={selected} file={active} busy={busy} run={run} />;
+    : tool === 'markup' || tool === 'redact'
+      ? <PdfVisualEditor key={`${tool}-${selected}`} file={active} redact={tool === 'redact'} busy={busy} run={run} />
+      : <PdfLayoutTools key={`${tool}-${selected}`} tool={tool} file={active} busy={busy} run={run} />;
 }
 
 function usePagePreview(file: PdfSource | undefined, page: number, rotation = 0) {
@@ -47,7 +47,6 @@ function PdfPageEditor({ files, selected, busy, run }: { files: PdfSource[]; sel
   const [cursor, setCursor] = useState(0);
   const [addSource, setAddSource] = useState(selected);
   const [pages, setPages] = useState('');
-  const [splitSize, setSplitSize] = useState(5);
   const selectedPage = plan[cursor];
   const view = selectedPage && 'source' in selectedPage ? selectedPage : undefined;
   const { preview, error } = usePagePreview(view ? files[view.source] : undefined, view?.page ?? 1, view?.rotation ?? 0);
@@ -103,20 +102,6 @@ function PdfPageEditor({ files, selected, busy, run }: { files: PdfSource[]; sel
       <button className="tool-btn primary" type="button" disabled={busy || !plan.length} onClick={() => void run(async () =>
         outputPdf(await assemblePdf(files.map((file) => ({ bytes: file.bytes, count: file.pageCount })), plan), 'LEHA-Lap-ghep.pdf')
       )}>Xuất {plan.length} trang</button>
-      <hr />
-      <h3 className="card-title">Tách thành ZIP từ tệp đang chọn</h3>
-      <div className="form-row">
-        <button className="tool-btn bordered" type="button" disabled={busy} onClick={() => void run(async () =>
-          downloadBlob(await splitPdfIntoZip(active.bytes, 'each'), `${active.name}-tung-trang.zip`)
-        )}>Từng trang</button>
-        <button className="tool-btn bordered" type="button" disabled={busy} onClick={() => void run(async () =>
-          downloadBlob(await splitPdfIntoZip(active.bytes, 'odd-even'), `${active.name}-chan-le.zip`)
-        )}>Trang chẵn và lẻ</button>
-        <label className="field">Trang mỗi phần<input type="number" min={1} value={splitSize} onChange={(e) => setSplitSize(Number(e.target.value))} /></label>
-        <button className="tool-btn bordered" type="button" disabled={busy} onClick={() => void run(async () =>
-          downloadBlob(await splitPdfIntoZip(active.bytes, splitSize), `${active.name}-tach-phan.zip`)
-        )}>Tách theo nhóm</button>
-      </div>
     </section>
     <section className="card">
       <h2 className="card-title">Xem trang trong bản ghép</h2>
@@ -126,25 +111,26 @@ function PdfPageEditor({ files, selected, busy, run }: { files: PdfSource[]; sel
   </div>;
 }
 
-function PdfLayoutTools({ file, busy, run }: { file: PdfSource; busy: boolean; run: Run }) {
+function PdfLayoutTools({ tool, file, busy, run }: { tool: 'impose' | 'booklet' | 'crop' | 'overlay'; file: PdfSource; busy: boolean; run: Run }) {
   const [range, setRange] = useState(file.pageCount === 1 ? '1' : `1-${file.pageCount}`);
   const [margins, setMargins] = useState({ top: 0, right: 0, bottom: 0, left: 0 });
   const [paper, setPaper] = useState<keyof typeof PAPER>('A4');
-  const [layout, setLayout] = useState<Parameters<typeof imposePdf>[1]>('2');
+  const [layout, setLayout] = useState<Parameters<typeof imposePdf>[1]>(tool === 'booklet' ? 'booklet' : '2');
   const [landscape, setLandscape] = useState(false);
   const [border, setBorder] = useState(false);
   const [overlay, setOverlay] = useState<File>();
   const [opacity, setOpacity] = useState(30);
   const labels = { top: 'Trên', right: 'Phải', bottom: 'Dưới', left: 'Trái' };
-  return <div className="grid-2 pdf-workspace">
+  return <div>
+    {(tool === 'impose' || tool === 'booklet') &&
     <section className="card">
       <h2 className="card-title">Chỉnh khổ giấy và dàn trang in</h2>
       <div className="form-row">
         <label className="field">Khổ giấy<select value={paper} onChange={(e) => setPaper(e.target.value as typeof paper)}>{['A4', 'A3', 'Letter'].map((value) => <option key={value}>{value}</option>)}</select></label>
-        <label className="field">Bố cục<select value={layout} onChange={(e) => setLayout(e.target.value as typeof layout)}>
+        {tool === 'impose' && <label className="field">Bố cục<select value={layout} onChange={(e) => setLayout(e.target.value as typeof layout)}>
           {([1, 2, 4, 6, 9] as const).map((n) => <option key={n} value={n}>{n} trang mỗi mặt giấy</option>)}
           <option value="booklet">Sách gập hai mặt</option>
-        </select></label>
+        </select></label>}
       </div>
       <div className="form-row">
         <label><input type="checkbox" checked={landscape || layout === 'booklet'} disabled={layout === 'booklet'} onChange={(e) => setLandscape(e.target.checked)} /> Giấy ngang</label>
@@ -154,34 +140,32 @@ function PdfLayoutTools({ file, busy, run }: { file: PdfSource; busy: boolean; r
         )}>Xuất PDF dàn trang</button>
       </div>
       <p>{layout === 'booklet' ? 'Thứ tự sách gập. Khi in hai mặt trên giấy ngang, chọn lật cạnh ngắn.' : 'Bố cục mới dùng nội dung trang để in. Tệp xuất được thiết kế cho in và xem.'}</p>
-    </section>
+    </section>}
+    {(tool === 'crop' || tool === 'overlay') &&
     <section className="card">
-      <h2 className="card-title">Cắt lề và chồng lớp PDF</h2>
+      <h2 className="card-title">{tool === 'crop' ? 'Cắt lề' : 'Chồng lớp PDF'}</h2>
       <label className="field">Áp dụng cho trang<input value={range} onChange={(e) => setRange(e.target.value)} /></label>
-      <div className="form-row">
+      {tool === 'crop' && <><div className="form-row">
         {(Object.keys(margins) as (keyof typeof margins)[]).map((side) => <label className="field" key={side}>{labels[side]} (mm)<input type="number" min={0} value={margins[side]} onChange={(e) => setMargins({ ...margins, [side]: Number(e.target.value) })} /></label>)}
         <button className="tool-btn bordered" type="button" disabled={busy} onClick={() => void run(async () =>
           outputPdf(await cropPdf(file.bytes, range, margins), `Cat-le-${file.name}`)
         )}>Xuất PDF đã cắt lề</button>
       </div>
-      <p>Cắt lề chỉ thay đổi vùng hiển thị. Muốn bỏ nội dung nhạy cảm, dùng Che thông tin trong mục Đánh dấu.</p>
-      <div className="form-row">
+      <p>Cắt lề chỉ thay đổi vùng hiển thị. Muốn bỏ nội dung nhạy cảm, dùng Che thông tin.</p></>}
+      {tool === 'overlay' && <div className="form-row">
         <label className="field">PDF chồng lớp (trang đầu)<input type="file" accept=".pdf" onChange={(e) => setOverlay(e.target.files?.[0])} /></label>
         <label className="field">Độ đậm (%)<input type="number" min={1} max={100} value={opacity} onChange={(e) => setOpacity(Number(e.target.value))} /></label>
         <button className="tool-btn bordered" type="button" disabled={busy || !overlay} onClick={() => void run(async () => {
           if (overlay) outputPdf(await overlayPdf(file.bytes, await overlay.arrayBuffer(), range, opacity / 100), `Chong-lop-${file.name}`);
         })}>Chồng lớp</button>
-      </div>
-      <button className="tool-btn bordered" type="button" disabled={busy} onClick={() => void run(async () =>
-        outputPdf(await flattenPdfFields(file.bytes), `Khoa-bieu-mau-${file.name}`)
-      )}>Chuyển trường biểu mẫu thành nội dung trang</button>
-    </section>
+      </div>}
+    </section>}
   </div>;
 }
 
-function PdfVisualEditor({ file, busy, run }: { file: PdfSource; busy: boolean; run: Run }) {
+function PdfVisualEditor({ file, redact, busy, run }: { file: PdfSource; redact: boolean; busy: boolean; run: Run }) {
   const [page, setPage] = useState(1);
-  const [kind, setKind] = useState<PdfMark['kind']>('highlight');
+  const [kind, setKind] = useState<PdfMark['kind']>(redact ? 'redact' : 'highlight');
   const [text, setText] = useState('');
   const [stamp, setStamp] = useState<Uint8Array>();
   const [marks, setMarks] = useState<PdfMark[]>([]);
@@ -210,9 +194,9 @@ function PdfVisualEditor({ file, busy, run }: { file: PdfSource; busy: boolean; 
       <button className="tool-btn bordered" type="button" disabled={busy || page <= 1} onClick={() => setPage(page - 1)}>Trang trước</button>
       <span>Trang {page}/{file.pageCount}</span>
       <button className="tool-btn bordered" type="button" disabled={busy || page >= file.pageCount} onClick={() => setPage(page + 1)}>Trang sau</button>
-      <label className="field">Công cụ<select value={kind} onChange={(e) => setKind(e.target.value as PdfMark['kind'])}>
-        <option value="highlight">Tô sáng</option><option value="text">Nhãn chữ tiếng Việt</option><option value="stamp">Ảnh PNG chữ ký hoặc con dấu</option><option value="redact">Che thông tin để chia sẻ</option>
-      </select></label>
+      {!redact && <label className="field">Công cụ<select value={kind} onChange={(e) => setKind(e.target.value as PdfMark['kind'])}>
+        <option value="highlight">Tô sáng</option><option value="text">Nhãn chữ tiếng Việt</option><option value="stamp">Ảnh PNG chữ ký hoặc con dấu</option>
+      </select></label>}
       {kind === 'text' && <label className="field">Nhãn<input maxLength={120} value={text} onChange={(e) => setText(e.target.value)} /></label>}
       {kind === 'stamp' && <label className="field">Ảnh PNG<input type="file" accept=".png" onChange={(e) => {
         const image = e.target.files?.[0];

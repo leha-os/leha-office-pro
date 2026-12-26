@@ -4,7 +4,7 @@ All-in-one offline-first desktop office suite for Vietnamese accounting, finance
 
 ![LEHA Office Pro](assets/brand/png/logo-light.png)
 
-> **Version**: `0.4.0` · **Binary signing status**: `unsigned` (no code-signing certificate attached)  
+> **Version**: `0.5.0` · **Binary signing status**: `unsigned` (no code-signing certificate attached)
 > **License**: [Apache-2.0](LICENSE) · **Copyright**: Copyright © 2026 Le Ha.
 
 ## Overview
@@ -16,14 +16,14 @@ LEHA Office Pro consolidates everyday office productivity and Vietnamese complia
 - **Office Suite**
   - **Spreadsheet (Priority #1)**: Multi-sheet grid, Excel-familiar Ribbon and Formula Bar, 80+ accounting/lookup/dynamic-array/date/financial formulas (plus `VN_WORDS`, `EN_WORDS`, `VAT_FROM_NET`, `VAT_FROM_GROSS`), circular-reference detection, identifier protection (MST/CCCD/employee code leading zeros preserved), Pivot Table + chart, sheet diff, duplicate/MST/CCCD anomaly scanner, Unicode/VNI/TCVN3 cell cleaner, XLSX/XLS/ODS/CSV import & export, print-to-PDF.
   - **Document**: Decree 30/2020/NĐ-CP templates (Official Letter, Decision, Notice, Proposal, Minutes, Labor Contract, Offer Letter), live A4 preview, compliance checker, Vietnamese spacing/punctuation linter, DOCX import (`mammoth`), DOCX export (`docx` with 40/60 borderless header table), batch Mail Merge to ZIP.
-  - **Presentation**: Six editable starter decks for HR, finance, tax and projects, four themes, local draft recovery, presenting mode and PPTX export.
-  - **Project**: Three starter plans, working-day Gantt scheduling, milestones, critical path, Excel and Project XML export.
+  - **Presentation**: Eleven editable starter decks for HR, finance, tax and projects, four themes, local draft recovery, presenting mode and PPTX export.
+  - **Project**: Seven starter plans, working-day Gantt scheduling, milestones, critical path, Excel and Project XML export.
 - **Accounting Center**: Local batch e-invoice XML/ZIP/PDF parser (TT78/NĐ123 `<HDon>`), auto input/output classification by company MST, duplicate/arithmetic/signature-node/non-cash-threshold warnings, Excel summary & line-item exports, original XML ZIP archival, MISA AMIS/SME mapping rules & export, exact vs suggested reconciliation, aging report, depreciation schedule, VAT/loan/break-even/NPV/IRR/ROI calculators, Vietnamese & English number-to-words.
 - **Tax Center**: Dynamic **Versioned Regulatory Rule Engine** (effective-date lookup for PIT, VAT, SI, regional wages — importable JSON rule packs for 2027+ with no rebuild required), Form `01/GTGT` draft aggregator & HTKK-compatible XML draft export, batch tax XML reader, tax obligation calendar, searchable Legal Library with old-vs-new policy comparisons and compliance checklist.
 - **HR Center**: Exact Gross↔Net & Net↔Gross bisection solver powered by the Rule Engine, overtime multiplier calculator, batch CSV payroll processor, duplicate MST/CCCD/employee ID anomaly scanner, printable payslip HTML export, HR scenario comparison.
 - **PDF Studio**: Preview, merge, split, reorder, rotate, stamp, number pages, fill supported AcroForm fields, export to images or text, compress scans and remove document-level information.
 - **Invoice Scan & File Compare**: Optional offline Vietnamese OCR, searchable PDFs and ZIP review packs, duplicate detection, batch lookup, and two-file comparisons for PDF, DOCX and spreadsheets.
-- **Image & Scan Studio**: Offline resize/rotate/contrast, white-background removal (signatures & stamps to transparent PNG), scan whitening, EXIF/metadata stripping, PNG & PDF export.
+- **Image & Scan Studio**: Offline resize/rotate/contrast, white-background removal (signatures & stamps to transparent PNG), scan whitening, EXIF/metadata stripping, PNG & PDF export, and batch JPEG/PNG/WebP conversion to ZIP with three resize presets.
 - **Data & File Toolkit**: Unicode ↔ VNI ↔ TCVN3 converter, diacritic stripping, name normalization, CSV/JSON/XML/XLSX conversion, split-by-column ZIP, QR code generator (PNG/SVG), SHA-256 hashing & duplicate detection, batch rename preview with JSON undo manifest.
 - **Productivity, Smart Workflow & Local AI**: Quick notes, task reminders, clipboard history, formula calculator, color picker, cross-module ZIP workflows (Invoice→01/GTGT+MISA, HR→Contracts), deterministic offline AI assistant with opt-in user-configured API settings (off by default, API key kept in RAM only).
 
@@ -39,10 +39,12 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/ROADMAP.md](docs/ROADMAP
 ## Installation & Downloads
 
 Download the latest release from GitHub Releases (`https://github.com/leha-os/leha-office-pro/releases`), verify checksums against `SHA256SUMS.txt`, and run either:
-- `LEHA-Office-Pro-0.4.0-setup.exe` (Windows installer, NSIS — **unsigned**)
-- `LEHA-Office-Pro-0.4.0-portable-win-x64.zip` (extract and run `leha-office-pro.exe`)
+- `LEHA-Office-Pro-0.5.0-setup.exe` (Windows installer, NSIS — **unsigned**)
+- `LEHA-Office-Pro-0.5.0-portable-win-x64.zip` (extract and run `leha-office-pro.exe`)
 
 See [OCR setup and release instructions](docs/OCR_AND_RELEASE.md) for the optional engine, file comparisons, and standalone regulatory updates.
+
+The installer registers LEHA Office Pro under Windows **Open with** and **Settings → Apps → Default apps** for DOCX, XLSX, XLS, CSV and PDF. Choose the default for each extension in Windows. DOCX opens as editable text, spreadsheets open in the workbook editor, and PDF opens in the page viewer. The source file is kept intact.
 
 ## Build From Source (One Command)
 
@@ -52,6 +54,8 @@ Prerequisites: Node.js 22.18+, Rust stable toolchain, Windows 10/11 x64 with Web
 # Install dependencies, run tests, scan for secrets, and build release artifacts
 ./scripts/build-release.ps1
 ```
+
+For a trusted Windows release, run `./scripts/build-release.ps1 -SigningThumbprint <thumbprint>` on a Windows signing workstation with a valid Authenticode certificate in the current user's Personal store. For managed hardware or cloud signing, pass `-SigningCommand` with the configured signer and the Tauri `%1` path placeholder. The release script verifies trust and timestamp on the application and installer. The tag workflow stores unsigned Windows builds as drafts.
 
 Manual steps:
 
@@ -68,7 +72,7 @@ cargo test --manifest-path src-tauri/Cargo.toml
 
 - Offline-first and local-first: zero telemetry, zero mandatory login, zero background daemons.
 - Tax portal passwords are never requested or stored; no CAPTCHA bypassing or automated tax submission is performed.
-- Application update checks are manual. Tax rule checks can also run daily while the application is open if enabled under **Thuế → Rule Engine & Cập nhật**. The app previews each pack and applies it after approval. The release workflow publishes `leha-rules.json`; while the GitHub release is unavailable, use the bundled pack or import the JSON file.
+- Application update checks are manual. Tax rule checks can also run when the app starts and hourly while it remains open if enabled under **Thuế → Cập nhật quy tắc**. The app previews each pack and applies it after approval. The independent regulatory workflow publishes `leha-rules.json` when the reviewed rule source changes. The bundled pack and local JSON import are also available.
 
 ## License
 

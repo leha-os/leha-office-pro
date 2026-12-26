@@ -8,6 +8,11 @@ const TEMPLATES = [
   { name: 'Chốt sổ tháng', tasks: ['Thu thập chứng từ', 'Đối chiếu sổ và sao kê', 'Rà soát điều chỉnh', 'Duyệt và khóa sổ'] },
   { name: 'Tuyển dụng và onboarding', tasks: ['Duyệt nhu cầu', 'Đăng tuyển và sàng lọc', 'Phỏng vấn', 'Nhận việc'] },
   { name: 'Triển khai dự án nội bộ', tasks: ['Chốt phạm vi', 'Hoàn thành thiết kế', 'Thực hiện và kiểm thử', 'Bàn giao'] },
+  { name: 'Chuẩn bị quyết toán năm', tasks: ['Chốt chứng từ', 'Rà soát số dư', 'Lập hồ sơ', 'Phê duyệt và lưu'] },
+  { name: 'Kiểm kê tài sản', tasks: ['Chốt danh mục', 'Kiểm đếm hiện trường', 'Đối chiếu chênh lệch', 'Ký biên bản'] },
+  { name: 'Bàn giao nhân sự', tasks: ['Lập danh sách hồ sơ', 'Chuyển đầu việc và thiết bị', 'Xác nhận đầu mối', 'Hoàn tất bàn giao'] },
+  { name: 'Tổ chức đào tạo nội bộ', tasks: ['Chốt mục tiêu', 'Soạn tài liệu và mời tham dự', 'Tổ chức và đánh giá', 'Tổng kết'] },
+  { name: 'Chuẩn bị sự kiện công ty', tasks: ['Duyệt kế hoạch', 'Chốt địa điểm và nhà cung cấp', 'Tổng duyệt', 'Tổ chức sự kiện'] },
 ];
 
 function fromTemplate(index: number) {
@@ -64,7 +69,7 @@ function ProjectEditor({ storageKey }: { storageKey: string }) {
   return <div className="module-page">
     <div className="module-header">
       <div><h1 className="module-title">Quản lý dự án</h1><p className="module-subtitle">Lịch thứ Hai đến thứ Sáu · Phụ thuộc hoàn thành–bắt đầu · 0 ngày là mốc</p></div>
-      <div className="form-row" style={{ margin: 0 }}>
+      <div data-launch-target="templates" className="form-row" style={{ margin: 0 }}>
         <button type="button" className="tool-btn bordered" disabled={!rows.length} onClick={() => exportRecordsToXlsx(rows.map((task) => ({
           'Mã': task.id, 'Công việc': task.name, 'Phụ trách': task.owner, 'Bắt đầu': task.start, 'Kết thúc': task.finish,
           'Ngày làm việc': task.days, 'Phụ thuộc': task.predecessors.join(', '), 'Hoàn thành (%)': task.progress, 'Đường găng': task.critical ? 'Có' : '',
@@ -87,7 +92,7 @@ function ProjectEditor({ storageKey }: { storageKey: string }) {
       </div>
       <div className="card">
         <div className="form-row">
-          <h2 className="card-title">Công việc</h2>
+          <h2 data-launch-target="tasks" className="card-title">Công việc</h2>
           <button type="button" className="tool-btn primary" style={{ marginLeft: 'auto' }} disabled={tasks.length >= 500} onClick={() => setPlan({
             ...plan, tasks: [...tasks, { id: Math.max(0, ...tasks.map((task) => task.id)) + 1, name: 'Công việc mới', owner: '', days: 1, predecessors: [], progress: 0 }],
           })}>Thêm việc</button>
@@ -110,7 +115,7 @@ function ProjectEditor({ storageKey }: { storageKey: string }) {
         </table></div>
       </div>
       {rows.length > 0 && <div className="card">
-        <h2 className="card-title">Biểu đồ Gantt</h2>
+        <h2 data-launch-target="gantt" className="card-title">Biểu đồ Gantt</h2>
         <p>Đỏ: đường găng · Xanh: công việc khác · Dấu chấm: mốc bàn giao</p>
         {rows.map((task) => <div className="project-gantt-row" key={task.id}>
           <span title={task.name}>#{task.id} {task.name}</span>
