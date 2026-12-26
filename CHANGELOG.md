@@ -3,6 +3,11 @@
 All notable changes to **LEHA Office Pro** are documented in this file.
 This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.6.2]
+
+- Removed the hard-coded signing badge from the welcome screen and About dialog. The release page documents the actual installer signing status.
+- Updated the app introduction and GitHub home page with Vietnamese workflow and download information.
+
 ## [0.6.1] - 2026-12-26
 
 - Fixed Windows WebView2 binary requests for one-button invoice OCR and optional qpdf tools.

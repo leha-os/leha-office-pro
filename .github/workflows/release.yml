@@ -78,10 +78,25 @@ jobs:
           awk "/^## \[${VER}\]/{flag=1; next} /^## \[/{flag=0} flag" CHANGELOG.md > release-notes.md
           echo "" >> release-notes.md
           if [ "${{ steps.signatures.outputs.draft }}" = "true" ]; then
-            echo "Unsigned Windows binaries for review. Publish only after trusted signing." >> release-notes.md
+            echo "This Windows installer and application are unsigned." >> release-notes.md
           fi
 
+      - name: Check for an existing public release
+        id: existing-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          try {
+            $release = Invoke-RestMethod "https://api.github.com/repos/$env:GITHUB_REPOSITORY/releases/tags/$env:GITHUB_REF_NAME" -Headers @{ Authorization = "Bearer $env:GH_TOKEN" }
+            "public=$((!$release.draft).ToString().ToLowerInvariant())" >> $env:GITHUB_OUTPUT
+          } catch {
+            if ([int]$_.Exception.Response.StatusCode -ne 404) { throw }
+            'public=false' >> $env:GITHUB_OUTPUT
+          }
+
       - name: Publish GitHub Release
+        if: steps.existing-release.outputs.public != 'true'
         uses: softprops/action-gh-release@v2
         with:
           draft: ${{ steps.signatures.outputs.draft == 'true' }}

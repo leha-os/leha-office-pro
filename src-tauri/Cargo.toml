@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Le Ha. SPDX-License-Identifier: Apache-2.0
 [package]
 name = "leha-office-pro"
-version = "0.6.1"
+version = "0.6.2"
 description = "LEHA Office Pro — Offline-first desktop office suite for Vietnamese accounting, tax, HR, administration, and business operations."
 authors = ["Le Ha <leha-os>"]
 license = "Apache-2.0"

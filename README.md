@@ -1,11 +1,23 @@
 # LEHA Office Pro
 
-All-in-one offline-first desktop office suite for Vietnamese accounting, finance, tax, HR, administration, and business operations.
+**Bộ công cụ văn phòng Windows dành cho kế toán, nhân sự và hành chính tại Việt Nam.**
 
 ![LEHA Office Pro](assets/brand/png/logo-light.png)
 
-> **Version**: `0.6.1` · **Binary signing status**: `unsigned` (no code-signing certificate attached)
-> **License**: [Apache-2.0](LICENSE) · **Copyright**: Copyright © 2026 Le Ha.
+[Tải cho Windows x64](https://github.com/leha-os/leha-office-pro/releases/latest) · [Nhật ký phiên bản](CHANGELOG.md) · [Giấy phép Apache 2.0](LICENSE)
+
+LEHA Office Pro tập hợp công cụ soạn thảo, bảng tính, PDF, kế toán và nhân sự trong một ứng dụng. Chọn việc cần làm từ launcher của từng phân hệ. Tài liệu được xử lý trên máy. Bộ nhận dạng chữ tiếng Việt cài thêm khi cần.
+
+| Phân hệ | Công việc thường dùng |
+| --- | --- |
+| Văn bản và bảng tính | Soạn DOCX theo mẫu, trộn thư, kiểm tra công thức và so sánh hai tệp. |
+| PDF và hóa đơn | Gộp, tách, nén PDF. Scan tiếng Việt và xuất hồ sơ ZIP có PDF tìm kiếm được và bảng Excel rà soát. |
+| Kế toán, thuế và nhân sự | Đối soát hóa đơn, lập bảng kê, theo dõi lịch thuế và tính lương Gross/Net. |
+| Trình chiếu, dự án và sơ đồ | Dùng mẫu PPTX, lập tiến độ Gantt, mở và lưu sơ đồ `.drawio`. |
+
+Bản Windows 0.6.2 có bộ cài và bản portable. Bộ cài hiện chưa có chữ ký số Authenticode. Mã SHA-256 được đính kèm từng bản phát hành để đối chiếu tệp tải về.
+
+Copyright © 2026 Le Ha.
 
 ## Overview
 
@@ -40,8 +52,8 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/ROADMAP.md](docs/ROADMAP
 ## Installation & Downloads
 
 Download the latest release from GitHub Releases (`https://github.com/leha-os/leha-office-pro/releases`), verify checksums against `SHA256SUMS.txt`, and run either:
-- `LEHA-Office-Pro-0.6.1-setup.exe` (Windows installer, NSIS — **unsigned**)
-- `LEHA-Office-Pro-0.6.1-portable-win-x64.zip` (extract and run `leha-office-pro.exe`)
+- `LEHA-Office-Pro-0.6.2-setup.exe` (Windows installer, NSIS — **unsigned**)
+- `LEHA-Office-Pro-0.6.2-portable-win-x64.zip` (extract and run `leha-office-pro.exe`)
 
 See [OCR setup and release instructions](docs/OCR_AND_RELEASE.md) for the optional engine, file comparisons, and standalone regulatory updates.
 
