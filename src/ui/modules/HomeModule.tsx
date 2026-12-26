@@ -20,6 +20,7 @@ import {
   StickyNote,
   Building2,
   LayoutGrid,
+  Network,
 } from 'lucide-react';
 import { useAppStore, type ModuleId } from '@application/appStore';
 import { generateTaxCalendar } from '@domain/tax/vatReturn';
@@ -33,6 +34,7 @@ const QUICK_LAUNCH: readonly LauncherItem<ModuleId>[] = [
   { id: 'document', title: 'Văn bản', description: 'Soạn DOCX, mở mẫu hành chính và trộn thư', category: 'Văn phòng', color: 'blue', icon: FileText, keywords: 'Word nghị định 30' },
   { id: 'presentation', title: 'Trình chiếu', description: 'Mẫu báo cáo và bài chiếu PPTX', category: 'Văn phòng', color: 'amber', icon: Presentation },
   { id: 'project', title: 'Quản lý dự án', description: 'Gantt, mốc bàn giao và đường găng', category: 'Văn phòng', color: 'teal', icon: GanttChartSquare },
+  { id: 'diagram', title: 'Sơ đồ và lưu đồ', description: 'Vẽ quy trình, sơ đồ tổ chức và mở tệp .drawio', category: 'Văn phòng', color: 'violet', icon: Network, keywords: 'Visio drawio diagrams.net' },
   { id: 'accounting', title: 'Kế toán và hóa đơn', description: 'Đối soát, bảng kê MISA và hồ sơ ZIP', category: 'Nghiệp vụ', color: 'teal', icon: ReceiptText },
   { id: 'tax', title: 'Thuế và pháp lý', description: 'Lịch nghĩa vụ, dự tính thuế và quy tắc', category: 'Nghiệp vụ', color: 'amber', icon: Scale },
   { id: 'hr', title: 'Nhân sự và tiền lương', description: 'Gross↔Net, làm thêm giờ và phiếu lương', category: 'Nghiệp vụ', color: 'violet', icon: Users },

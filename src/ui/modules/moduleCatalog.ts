@@ -3,7 +3,7 @@ import {
   Aperture, Archive, BarChart3, BookOpen, Calculator, CalendarDays, Clipboard, ClipboardCheck,
   Columns2, Database, Eraser, FileCode, FileDown, FileImage, FilePenLine, FileSpreadsheet,
   FileText, Fingerprint, GanttChartSquare, Mail, MessageSquare, Play, QrCode, ReceiptText,
-  Search, Settings, Sun, Wallet,
+  Search, Settings, Sun, Wallet, Network, Workflow,
 } from 'lucide-react';
 import type { ModuleId } from '@application/appStore';
 import type { LauncherItem } from '@ui/components/ToolLauncher';
@@ -16,6 +16,14 @@ function catalog(color: LauncherItem<string>['color'], description: string, card
 }
 
 export const MODULE_TOOLS: Record<Exclude<ModuleId, 'home' | 'pdf'>, ModuleTools> = {
+  diagram: catalog('violet', 'Vẽ sơ đồ tổ chức và lưu đồ. Mở hoặc lưu bản vẽ diagrams.net ngay trên máy.', [
+    ['new', 'Sơ đồ trống', 'Thêm khối, nối bước, đặt nhãn và đổi màu', 'Bắt đầu', Network],
+    ['org', 'Mẫu sơ đồ tổ chức', 'Bố cục phòng ban và cấp quản lý', 'Nhân sự', Network],
+    ['onboarding', 'Mẫu onboarding', 'Theo dõi các bước từ nhận việc tới đánh giá thử việc', 'Nhân sự', ClipboardCheck],
+    ['approval', 'Mẫu duyệt chi', 'Vẽ luồng kiểm tra, bổ sung và phê duyệt chứng từ', 'Kế toán', Wallet],
+    ['invoices', 'Mẫu xử lý hóa đơn', 'Tiếp nhận, đối chiếu và lưu hồ sơ hóa đơn', 'Kế toán', ReceiptText],
+    ['handover', 'Mẫu bàn giao hồ sơ', 'Vẽ các bước lập danh mục, xác nhận và lưu nhật ký', 'Hành chính', Workflow],
+  ]),
   document: catalog('blue', 'Soạn thảo, dùng mẫu hành chính và rà soát tài liệu Word.', [
     ['edit', 'Soạn văn bản', 'Mở DOCX hoặc soạn văn bản theo thể thức hành chính', 'Soạn thảo', FilePenLine],
     ['templates', 'Mẫu văn bản', 'Chọn mẫu để bắt đầu công văn, quyết định hoặc biên bản', 'Soạn thảo', FileText],

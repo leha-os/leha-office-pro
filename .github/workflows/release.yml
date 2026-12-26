@@ -34,7 +34,7 @@ jobs:
         run: |
           $artifact = Get-ChildItem "dist-release/$env:GITHUB_REF_NAME/*-setup.exe" | Select-Object -First 1
           $before = @{}
-          $types = @{ docx = 'Word'; xlsx = 'Excel'; xls = 'Excel'; csv = 'Excel'; pdf = 'PDF' }
+          $types = @{ docx = 'Word'; xlsx = 'Excel'; xls = 'Excel'; csv = 'Excel'; pdf = 'PDF'; drawio = 'Diagram' }
           foreach ($extension in $types.Keys) {
             $key = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\.$extension\UserChoice"
             $before[$extension] = (Get-ItemProperty $key -ErrorAction SilentlyContinue).ProgId

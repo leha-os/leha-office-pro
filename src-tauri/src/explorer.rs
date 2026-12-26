@@ -20,6 +20,7 @@ fn module_for(path: &std::path::Path) -> Option<&'static str> {
         "docx" => Some("document"),
         "xlsx" | "xls" | "csv" => Some("spreadsheet"),
         "pdf" => Some("pdf"),
+        "drawio" => Some("diagram"),
         _ => None,
     }
 }
@@ -67,6 +68,7 @@ mod tests {
         assert_eq!(module_for(Path::new("Biên bản đối soát.DOCX")), Some("document"));
         assert_eq!(module_for(Path::new("Bảng lương.XLSX")), Some("spreadsheet"));
         assert_eq!(module_for(Path::new("Hồ sơ.pdf")), Some("pdf"));
+        assert_eq!(module_for(Path::new("Quy trình.drawio")), Some("diagram"));
         assert_eq!(module_for(Path::new("macro.docm")), None);
     }
 }

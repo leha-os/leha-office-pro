@@ -31,11 +31,13 @@
   !insertmacro LEHA_PROGID Word "LEHA Word document"
   !insertmacro LEHA_PROGID Excel "LEHA spreadsheet"
   !insertmacro LEHA_PROGID PDF "LEHA PDF document"
+  !insertmacro LEHA_PROGID Diagram "LEHA diagram"
   !insertmacro LEHA_EXTENSION docx Word
   !insertmacro LEHA_EXTENSION xlsx Excel
   !insertmacro LEHA_EXTENSION xls Excel
   !insertmacro LEHA_EXTENSION csv Excel
   !insertmacro LEHA_EXTENSION pdf PDF
+  !insertmacro LEHA_EXTENSION drawio Diagram
   System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0, p 0, p 0)'
   SetRegView 32
 !macroend
@@ -47,9 +49,11 @@
   !insertmacro LEHA_UNREGISTER xls Excel
   !insertmacro LEHA_UNREGISTER csv Excel
   !insertmacro LEHA_UNREGISTER pdf PDF
+  !insertmacro LEHA_UNREGISTER drawio Diagram
   DeleteRegKey HKLM "Software\Classes\LEHA.OfficePro.Word"
   DeleteRegKey HKLM "Software\Classes\LEHA.OfficePro.Excel"
   DeleteRegKey HKLM "Software\Classes\LEHA.OfficePro.PDF"
+  DeleteRegKey HKLM "Software\Classes\LEHA.OfficePro.Diagram"
   DeleteRegKey HKLM "Software\Classes\Applications\${MAINBINARYNAME}.exe"
   DeleteRegValue HKLM "Software\RegisteredApplications" "LEHA Office Pro"
   DeleteRegKey HKLM "${LEHA_CAPABILITIES}"

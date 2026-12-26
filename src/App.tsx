@@ -6,6 +6,7 @@ import {
   FileText,
   Presentation,
   GanttChartSquare,
+  Network,
   ReceiptText,
   Scale,
   ScanLine,
@@ -42,6 +43,7 @@ const SpreadsheetModule = lazy(() => import('@ui/modules/SpreadsheetModule').the
 const DocumentModule = lazy(() => import('@ui/modules/DocumentModule').then((m) => ({ default: m.DocumentModule })));
 const PresentationModule = lazy(() => import('@ui/modules/PresentationModule').then((m) => ({ default: m.PresentationModule })));
 const ProjectModule = lazy(() => import('@ui/modules/ProjectModule').then((m) => ({ default: m.ProjectModule })));
+const DiagramModule = lazy(() => import('@ui/modules/DiagramModule').then((m) => ({ default: m.DiagramModule })));
 const AccountingModule = lazy(() => import('@ui/modules/AccountingModule').then((m) => ({ default: m.AccountingModule })));
 const TaxModule = lazy(() => import('@ui/modules/TaxModule').then((m) => ({ default: m.TaxModule })));
 const HrModule = lazy(() => import('@ui/modules/HrModule').then((m) => ({ default: m.HrModule })));
@@ -59,6 +61,7 @@ const MODULE_ICONS: Record<ModuleId, typeof Home> = {
   document: FileText,
   presentation: Presentation,
   project: GanttChartSquare,
+  diagram: Network,
   accounting: ReceiptText,
   tax: Scale,
   hr: Users,
@@ -72,7 +75,7 @@ const MODULE_ICONS: Record<ModuleId, typeof Home> = {
 };
 
 const SIDEBAR_GROUPS: Array<{ title: string; items: ModuleId[] }> = [
-  { title: 'Văn phòng', items: ['home', 'spreadsheet', 'document', 'presentation', 'project'] },
+  { title: 'Văn phòng', items: ['home', 'spreadsheet', 'document', 'presentation', 'project', 'diagram'] },
   { title: 'Nghiệp vụ', items: ['accounting', 'tax', 'hr'] },
   { title: 'Công cụ', items: ['pdf', 'scan', 'image', 'data', 'productivity', 'workflow', 'ai'] },
 ];
@@ -84,6 +87,7 @@ function renderWork(module: ModuleId, action?: string, file?: File) {
     case 'document': return <DocumentModule action={action} launchFile={file} />;
     case 'presentation': return <PresentationModule action={action} />;
     case 'project': return <ProjectModule />;
+    case 'diagram': return <DiagramModule action={action} launchFile={file} />;
     case 'accounting': return <AccountingModule action={action} />;
     case 'tax': return <TaxModule action={action} />;
     case 'hr': return <HrModule action={action} />;
@@ -102,7 +106,7 @@ function renderModule(module: ModuleId, explorerFile?: ExplorerFile) {
   if (module === 'home' || module === 'pdf') return renderWork(module, undefined, file);
   const tools = MODULE_TOOLS[module];
   return <ModuleLauncher key={`${module}:${file?.name ?? ''}`} title={MODULE_LABELS[module]} icon={MODULE_ICONS[module]}
-    description={tools.description} items={tools.cards} initialAction={file ? 'edit' : undefined}>
+    description={tools.description} items={tools.cards} initialAction={file ? module === 'diagram' ? 'new' : 'edit' : undefined}>
     {(action) => <Suspense fallback={<p className="launch-empty">Đang nạp công cụ…</p>}>{renderWork(module, action, file)}</Suspense>}
   </ModuleLauncher>;
 }

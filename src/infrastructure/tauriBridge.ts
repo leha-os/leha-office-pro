@@ -25,7 +25,7 @@ export function nativeBytes(value: ArrayBuffer | number[]): ArrayBuffer {
 }
 
 export interface ExplorerFile {
-  module: 'document' | 'spreadsheet' | 'pdf';
+  module: 'document' | 'spreadsheet' | 'pdf' | 'diagram';
   file: File;
 }
 

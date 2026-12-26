@@ -1,7 +1,7 @@
 {
   "name": "leha-office-pro",
   "private": true,
-  "version": "0.5.1",
+  "version": "0.6.0",
   "description": "All-in-one offline-first desktop office suite for Vietnamese accounting, tax, HR, administration, and business operations.",
   "license": "Apache-2.0",
   "author": "Le Ha <leha-os>",
@@ -28,6 +28,7 @@
     "@tauri-apps/api": "^2.4.0",
     "@tauri-apps/plugin-dialog": "^2.2.0",
     "@tauri-apps/plugin-fs": "^2.2.0",
+    "@xyflow/react": "12.11.0",
     "diff": "8.0.4",
     "docx": "^9.1.1",
     "jszip": "^3.10.1",

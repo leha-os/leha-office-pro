@@ -4,6 +4,7 @@ import { Search, X } from 'lucide-react';
 import { MODULE_LABELS, useAppStore, type ModuleId } from '@application/appStore';
 
 const ALL_COMMANDS: Array<{ id: string; label: string; module: ModuleId; hint: string }> = [
+  { id: 'cmd-diagram', label: 'Sơ đồ tổ chức và lưu đồ', module: 'diagram', hint: 'Visio, drawio, quy trình, lưu đồ' },
   { id: 'cmd-scan', label: 'Scan hóa đơn và so sánh hai tệp', module: 'scan', hint: 'OCR tiếng Việt, tra cứu, PDF, Word, Excel' },
   { id: 'cmd-project', label: 'Quản lý dự án (Project)', module: 'project', hint: 'Gantt, đường găng, Excel, Project XML' },
   { id: 'cmd-home', label: 'Tổng quan Workspace', module: 'home', hint: 'Bảng điều khiển' },

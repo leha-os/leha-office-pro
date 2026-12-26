@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "LEHA Office Pro",
-  "version": "0.5.1",
+  "version": "0.6.0",
   "identifier": "com.leha.officepro",
   "build": {
     "beforeDevCommand": "npm run dev",
@@ -29,6 +29,10 @@
   "bundle": {
     "active": true,
     "targets": ["nsis"],
+    "resources": {
+      "../LICENSE": "LICENSE",
+      "../THIRD_PARTY_NOTICES.md": "THIRD_PARTY_NOTICES.md"
+    },
     "publisher": "LEHA",
     "copyright": "Copyright © 2026 Le Ha. All rights reserved.",
     "shortDescription": "LEHA Office Pro - Word, Excel and PDF tools",

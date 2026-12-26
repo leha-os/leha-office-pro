@@ -4,7 +4,7 @@ All-in-one offline-first desktop office suite for Vietnamese accounting, finance
 
 ![LEHA Office Pro](assets/brand/png/logo-light.png)
 
-> **Version**: `0.5.1` · **Binary signing status**: `unsigned` (no code-signing certificate attached)
+> **Version**: `0.6.0` · **Binary signing status**: `unsigned` (no code-signing certificate attached)
 > **License**: [Apache-2.0](LICENSE) · **Copyright**: Copyright © 2026 Le Ha.
 
 ## Overview
@@ -18,6 +18,7 @@ LEHA Office Pro consolidates everyday office productivity and Vietnamese complia
   - **Document**: Decree 30/2020/NĐ-CP templates (Official Letter, Decision, Notice, Proposal, Minutes, Labor Contract, Offer Letter), live A4 preview, compliance checker, Vietnamese spacing/punctuation linter, DOCX import (`mammoth`), DOCX export (`docx` with 40/60 borderless header table), batch Mail Merge to ZIP.
   - **Presentation**: Eleven editable starter decks for HR, finance, tax and projects, four themes, local draft recovery, presenting mode and PPTX export.
   - **Project**: Seven starter plans, working-day Gantt scheduling, milestones, critical path, Excel and Project XML export.
+  - **Diagrams**: Local diagram editor powered by React Flow, with five HR, accounting and administration templates. Open compressed or uncompressed diagrams.net files, edit common shapes and connectors, and export editable `.drawio` or SVG. For a multipage file, choose the page to edit.
 - **Accounting Center**: Local batch e-invoice XML/ZIP/PDF parser (TT78/NĐ123 `<HDon>`), auto input/output classification by company MST, duplicate/arithmetic/signature-node/non-cash-threshold warnings, Excel summary & line-item exports, original XML ZIP archival, MISA AMIS/SME mapping rules & export, exact vs suggested reconciliation, aging report, depreciation schedule, VAT/loan/break-even/NPV/IRR/ROI calculators, Vietnamese & English number-to-words.
 - **Tax Center**: Dynamic **Versioned Regulatory Rule Engine** (effective-date lookup for PIT, VAT, SI, regional wages — importable JSON rule packs for 2027+ with no rebuild required), Form `01/GTGT` draft aggregator & HTKK-compatible XML draft export, batch tax XML reader, tax obligation calendar, searchable Legal Library with old-vs-new policy comparisons and compliance checklist.
 - **HR Center**: Exact Gross↔Net & Net↔Gross bisection solver powered by the Rule Engine, overtime multiplier calculator, batch CSV payroll processor, duplicate MST/CCCD/employee ID anomaly scanner, printable payslip HTML export, HR scenario comparison.
@@ -39,12 +40,12 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/ROADMAP.md](docs/ROADMAP
 ## Installation & Downloads
 
 Download the latest release from GitHub Releases (`https://github.com/leha-os/leha-office-pro/releases`), verify checksums against `SHA256SUMS.txt`, and run either:
-- `LEHA-Office-Pro-0.5.1-setup.exe` (Windows installer, NSIS — **unsigned**)
-- `LEHA-Office-Pro-0.5.1-portable-win-x64.zip` (extract and run `leha-office-pro.exe`)
+- `LEHA-Office-Pro-0.6.0-setup.exe` (Windows installer, NSIS — **unsigned**)
+- `LEHA-Office-Pro-0.6.0-portable-win-x64.zip` (extract and run `leha-office-pro.exe`)
 
 See [OCR setup and release instructions](docs/OCR_AND_RELEASE.md) for the optional engine, file comparisons, and standalone regulatory updates.
 
-The installer registers LEHA Office Pro under Windows **Open with** and **Settings → Apps → Default apps** for DOCX, XLSX, XLS, CSV and PDF. Choose the default for each extension in Windows. DOCX opens as editable text, spreadsheets open in the workbook editor, and PDF opens in the page viewer. The source file is kept intact.
+The installer registers LEHA Office Pro under Windows **Open with** and **Settings → Apps → Default apps** for DOCX, XLSX, XLS, CSV, PDF and DRAWIO. Choose the default for each extension in Windows. DOCX opens as editable text, spreadsheets open in the workbook editor, PDF opens in the page viewer, and DRAWIO opens in the diagram editor. The source file is kept intact.
 
 ## Build From Source (One Command)
 

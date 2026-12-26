@@ -16,6 +16,7 @@ export type ModuleId =
   | 'document'
   | 'presentation'
   | 'project'
+  | 'diagram'
   | 'accounting'
   | 'tax'
   | 'hr'
@@ -249,6 +250,7 @@ export interface AppState {
 }
 
 export const MODULE_LABELS: Record<ModuleId, string> = {
+  diagram: 'Sơ đồ',
   scan: 'Scan & So sánh tệp',
   project: 'Quản lý dự án',
   home: 'Tổng quan',
