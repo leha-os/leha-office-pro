@@ -27,7 +27,10 @@ jobs:
 
       - name: Verify release build & package artifacts
         shell: pwsh
-        run: ./scripts/build-release.ps1
+        run: |
+          ./scripts/package-github-source.ps1
+          if ($LASTEXITCODE -ne 0) { throw 'Source package failed.' }
+          ./scripts/build-release.ps1
 
       - name: Test Windows file associations
         shell: pwsh

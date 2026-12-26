@@ -3,6 +3,11 @@
 All notable changes to **LEHA Office Pro** are documented in this file.
 This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.6.1] - 2026-12-26
+
+- Fixed Windows WebView2 binary requests for one-button invoice OCR and optional qpdf tools.
+- Included a native Excel review workbook alongside the CSV in scanned invoice ZIPs.
+
 ## [0.6.0] - 2026-12-26
 
 - Added a searchable diagram launcher and an offline React Flow editor with five business templates.

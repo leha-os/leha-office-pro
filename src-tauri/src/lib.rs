@@ -2,6 +2,7 @@
 pub mod commands;
 pub mod domain;
 pub mod infrastructure;
+mod binary_ipc;
 mod explorer;
 mod ocr;
 mod pdf_engine;

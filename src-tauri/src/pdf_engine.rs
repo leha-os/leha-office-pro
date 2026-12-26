@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Le Ha. SPDX-License-Identifier: Apache-2.0
 use serde::Deserialize;
 use std::{path::{Path, PathBuf}, process::{Output, Stdio}, time::Duration};
-use tauri::{ipc::{InvokeBody, Request, Response}, AppHandle, Manager};
+use tauri::{ipc::{Request, Response}, AppHandle, Manager};
 use tokio::process::Command;
 
 const MAX_INPUT: usize = 150 * 1024 * 1024;
@@ -71,10 +71,8 @@ pub async fn run_pdf_engine(app: AppHandle, request: Request<'_>) -> Result<Resp
         Some("web") => Operation::Web,
         _ => return Err("Công cụ PDF chưa được hỗ trợ.".into()),
     };
-    let data = match request.body() {
-        InvokeBody::Raw(data) if data.len() <= MAX_INPUT => data.clone(),
-        _ => return Err("Tệp PDF vượt giới hạn hoặc không đọc được.".into()),
-    };
+    let data = crate::binary_ipc::read_binary(request.body(), MAX_INPUT)
+        .ok_or("Tệp PDF vượt giới hạn hoặc không đọc được.")?;
     let engine = engine_path(&app).ok_or("Cài qpdf tùy chọn để dùng công cụ này.")?;
     let (result, bytes) = execute(&engine, operation, data).await?;
     if matches!(operation, Operation::Check) {

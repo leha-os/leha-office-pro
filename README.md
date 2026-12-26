@@ -4,7 +4,7 @@ All-in-one offline-first desktop office suite for Vietnamese accounting, finance
 
 ![LEHA Office Pro](assets/brand/png/logo-light.png)
 
-> **Version**: `0.6.0` · **Binary signing status**: `unsigned` (no code-signing certificate attached)
+> **Version**: `0.6.1` · **Binary signing status**: `unsigned` (no code-signing certificate attached)
 > **License**: [Apache-2.0](LICENSE) · **Copyright**: Copyright © 2026 Le Ha.
 
 ## Overview
@@ -40,8 +40,8 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/ROADMAP.md](docs/ROADMAP
 ## Installation & Downloads
 
 Download the latest release from GitHub Releases (`https://github.com/leha-os/leha-office-pro/releases`), verify checksums against `SHA256SUMS.txt`, and run either:
-- `LEHA-Office-Pro-0.6.0-setup.exe` (Windows installer, NSIS — **unsigned**)
-- `LEHA-Office-Pro-0.6.0-portable-win-x64.zip` (extract and run `leha-office-pro.exe`)
+- `LEHA-Office-Pro-0.6.1-setup.exe` (Windows installer, NSIS — **unsigned**)
+- `LEHA-Office-Pro-0.6.1-portable-win-x64.zip` (extract and run `leha-office-pro.exe`)
 
 See [OCR setup and release instructions](docs/OCR_AND_RELEASE.md) for the optional engine, file comparisons, and standalone regulatory updates.
 

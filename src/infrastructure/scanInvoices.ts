@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Le Ha. SPDX-License-Identifier: Apache-2.0
 import { PDFDocument } from 'pdf-lib';
 import JSZip from 'jszip';
+import * as XLSX from 'xlsx';
 import { findInvoiceHints, reviewCsv } from '@domain/accounting/scanReview';
 import { toFileSlug } from '@domain/shared/vietnamese';
 import { hashFileBytesNative, recognizeScanPage } from './tauriBridge';
@@ -127,14 +128,20 @@ export async function scanInvoices(files: File[], notify: (message: string) => v
 export async function archiveScans(results: ScanResult[], period: string) {
   const zip = new JSZip();
   const folder = zip.folder(period)!;
-  const csv = [['Tệp nguồn', 'Tệp trong ZIP', 'MST gợi ý', 'Số hóa đơn gợi ý', 'Trạng thái']];
+  const rows = [['Tệp nguồn', 'Tệp trong ZIP', 'MST gợi ý', 'Số hóa đơn gợi ý', 'Trạng thái']];
   for (const row of results) {
     if (row.pdf) {
       folder.file(`PDF/${row.outputName}.pdf`, row.pdf);
       folder.file(`Van-ban/${row.outputName}.txt`, row.text);
     }
-    csv.push([row.name, row.pdf ? `PDF/${row.outputName}.pdf` : '', row.taxCodes.join('/'), row.invoiceNumber, row.message]);
+    rows.push([row.name, row.pdf ? `PDF/${row.outputName}.pdf` : '', row.taxCodes.join('/'), row.invoiceNumber, row.message]);
   }
-  folder.file('Bang-ra-soat.csv', reviewCsv(csv));
+  folder.file('Bang-ra-soat.csv', reviewCsv(rows));
+  const workbook = XLSX.utils.book_new();
+  const sheet = XLSX.utils.aoa_to_sheet(rows);
+  sheet['!cols'] = [30, 36, 20, 22, 40].map((wch) => ({ wch }));
+  sheet['!autofilter'] = { ref: `A1:E${rows.length}` };
+  XLSX.utils.book_append_sheet(workbook, sheet, 'Rà soát');
+  folder.file('Bang-ra-soat.xlsx', new Uint8Array(XLSX.write(workbook, { type: 'array', bookType: 'xlsx' })));
   return zip.generateAsync({ type: 'blob', compression: 'DEFLATE' });
 }

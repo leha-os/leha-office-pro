@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Le Ha. SPDX-License-Identifier: Apache-2.0
 use serde::Serialize;
 use std::{path::PathBuf, process::Stdio, time::Duration};
-use tauri::{ipc::{InvokeBody, Request, Response}, AppHandle, Manager};
+use tauri::{ipc::{Request, Response}, AppHandle, Manager};
 use tokio::{io::AsyncWriteExt, process::Command};
 use crate::infrastructure::sha256_bytes;
 
@@ -99,10 +99,8 @@ async fn recognize(engine: PathBuf, tessdata: PathBuf, image: Vec<u8>) -> Result
 
 #[tauri::command]
 pub async fn ocr_scan_page(app: AppHandle, request: Request<'_>) -> Result<Response, String> {
-    let data = match request.body() {
-        InvokeBody::Raw(data) if data.len() <= MAX_IMAGE_BYTES => data.clone(),
-        _ => return Err("Ảnh OCR vượt giới hạn hoặc sai định dạng.".into()),
-    };
+    let data = crate::binary_ipc::read_binary(request.body(), MAX_IMAGE_BYTES)
+        .ok_or("Ảnh OCR vượt giới hạn hoặc sai định dạng.")?;
     let engine = engine_path(&app).ok_or("Hãy cài Tesseract OCR cho Windows.")?;
     let tessdata = model_dir(&app, Some(&engine)).ok_or("Hãy cài gói OCR tiếng Việt.")?;
     let pdf = recognize(engine, tessdata, data).await?;
